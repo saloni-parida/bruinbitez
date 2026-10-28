@@ -1,0 +1,25 @@
+{
+  "name": "bruinbitez",
+  "version": "1.0.0",
+  "description": "We've all come back from a long day of classes, studying, and club meetings craving some boba from Sharetea. But after checking DoorDash and seeing how much delivery fees, service fees, and tips add to the total, that craving suddenly doesn't seem worth it. And after an exhausting day, making the 30-minute walk to Westwood isn't very appealing either.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/saloni-parida/bruinbitez.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/saloni-parida/bruinbitez/issues"
+  },
+  "homepage": "https://github.com/saloni-parida/bruinbitez#readme",
+  "dependencies": {
+    "express": "^5.3.0",
+    "mysql2": "^3.24.6"
+  }
+}
