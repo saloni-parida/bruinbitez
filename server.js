@@ -12,6 +12,21 @@ const pool = mysql.createPool({
     database: 'userDB'
 });
 
+//create db entry
+async function createUser(name, email, hash) {
+    try {
+        const [result] = await pool.execute(
+            'INSERT INTO users (full_name, email, password) VALUES (?, ?, ?)',
+            [name, email, hash]
+        );
+        console.log('Insert ID:', result.insertId);
+        return result.insertId;
+    } catch (err) {
+        console.log(err.code);
+        throw err;
+    }    
+}   
+
 app.post('/signup', async (req, res) => {
     const { name, email, password } = req.body;
     
@@ -38,8 +53,6 @@ app.post('/signup', async (req, res) => {
         res.status(400).json("error email");
         return;
     }
-    //res.status(200).json("success");
-    console.log(name, email, password);
 
     //validate name
     const nameRegex = /^[a-zA-Z]+\s[a-zA-Z]+$/;
@@ -61,9 +74,20 @@ app.post('/signup', async (req, res) => {
         return;
     }
 
-    //hash pass
+    //hash pass + insert
     const saltRounds = 10;
-    const hash = await bcrypt.hash(password, saltRounds);
+    try {
+        const hash = await bcrypt.hash(password, saltRounds);
+        const userId = await createUser(name, email, hash);
+        return res.status(200).json(userId);
+    } catch (err) {
+        if (err.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json("email used");
+        }
+        console.error(err);
+
+        return res.status(500).json("server error");
+    }
 });
 
 app.listen(3000, () => {
