@@ -6,8 +6,19 @@ export default function Signup() {
     const [password, setPassword] = useState('');
 
     return (
-      <button>
-        {"test"}
-      </button>
+      <div>
+        <label>Name</label>
+        <input type="text" id="name" value={name}/>
+
+        <label>Email</label>
+        <input type="email" id="email" value={email}/>
+
+        <label>Password</label>
+        <input type="password" id="password" value={password}/>
+
+        <button>
+          {"test"}
+        </button>
+      </div>
     );
 }
