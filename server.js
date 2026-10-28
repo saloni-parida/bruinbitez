@@ -2,8 +2,14 @@ const express = require('express');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcrypt');
 
+//added new
+const groupsRouter = require('./groups');
+
 const app = express();
 app.use(express.json());
+
+//added new
+app.use('/api/groups', groupsRouter);
 
 const pool = mysql.createPool({
     host: '127.0.0.1',
