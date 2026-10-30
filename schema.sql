@@ -2,14 +2,14 @@ CREATE DATABASE IF NOT EXISTS userDB;
 
 USE userDB;
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     user_id int AUTO_INCREMENT PRIMARY KEY,
     full_name varchar(255) NOT NULL,
     email varchar(255) UNIQUE NOT NULL,
     password varchar(255) NOT NULL
 );
 
-CREATE TABLE delivery_groups (
+CREATE TABLE IF NOT EXISTS delivery_groups (
   delivery_id INT AUTO_INCREMENT PRIMARY KEY,
   creator_id INT NOT NULL,
   restaurant VARCHAR(255) NOT NULL,
@@ -20,7 +20,7 @@ CREATE TABLE delivery_groups (
   FOREIGN KEY (creator_id) REFERENCES users(user_id)
 );
 
-CREATE TABLE group_members (
+CREATE TABLE IF NOT EXISTS group_members (
   delivery_id INT NOT NULL,
   user_id INT NOT NULL,
   joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

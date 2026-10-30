@@ -91,6 +91,9 @@ app.post('/signup', async (req, res) => {
     }
 });
 
+// Story 4: view available delivery groups
+app.use('/api/groups', require('./viewGroups')(pool));
+
 app.listen(3000, () => {
     console.log("Express server listening on port 3000");
 });
