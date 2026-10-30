@@ -1,4 +1,6 @@
 const express = require("express");
+const pool = require("./db");
+const TESTER_ID = 1;
 
 const router = express.Router();
 
@@ -45,15 +47,25 @@ router.post("/", async (req, res) => {
         });
     }
 
-    return res.status(200).json({
-        message: "Group information validated successfully",
-        group: {
-            restaurant: restaurant.trim(),
-            location: location.trim(),
-            date,
-            time
-        }
-    });
+    try {
+        const [result] = await pool.query(
+            "INSERT INTO delivery_groups (creator_id, restaurant, location, delivery_date, delivery_time) VALUES (?, ?, ?, ?, ?)",
+            [TESTER_ID, restaurant.trim(), location.trim(), date, time]
+        );
+
+        await pool.query(
+            "INSERT INTO group_members (delivery_id, user_id) VALUES (?, ?)",
+            [result.insertId, TESTER_ID]
+        );
+
+        return res.status(201).json({
+            message: "Group created",
+            group: { id: result.insertId, restaurant: restaurant.trim(), location: location.trim(), date, time },
+        });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ error: "Could not save group" });
+    }
 });
 
 module.exports = router;

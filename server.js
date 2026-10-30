@@ -1,7 +1,7 @@
 const express = require('express');
-const mysql = require('mysql2/promise');
 const bcrypt = require('bcrypt');
 const cors = require('cors');
+const pool = require("./db");
 
 //added new
 const groupsRouter = require('./groups');
@@ -12,12 +12,6 @@ app.use(express.json());
 
 app.use('/api/groups', groupsRouter);
 
-const pool = mysql.createPool({
-    host: '127.0.0.1',
-    user: 'root',
-    password: '',
-    database: 'userDB'
-});
 
 //create db entry
 async function createUser(name, email, hash) {
