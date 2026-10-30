@@ -1,14 +1,15 @@
 const express = require('express');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcrypt');
+const cors = require('cors');
 
 //added new
 const groupsRouter = require('./groups');
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 
-//added new
 app.use('/api/groups', groupsRouter);
 
 const pool = mysql.createPool({
