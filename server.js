@@ -11,6 +11,8 @@ app.use(cors());
 app.use(express.json());
 
 app.use('/api/groups', groupsRouter);
+app.use('/api/groups', require('./joinGroups')(pool));
+
 
 
 //create db entry

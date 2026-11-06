@@ -10,7 +10,7 @@ export default function ViewGroups() {
         setLoading(true);
         setError("");
         try {
-            const response = await fetch("/api/groups");
+            const response = await fetch("http://localhost:3000/api/groups");
             if (!response.ok) {
                 throw new Error("Could not load groups");
             }
@@ -24,13 +24,29 @@ export default function ViewGroups() {
         }
     }
 
+    
+    async function joinGroup(deliveryId) {
+        setError("");
+        try {
+            const response = await fetch(`/api/groups/${deliveryId}/join`, { method: "POST" });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error);
+            }
+            await getGroups(); // refresh the member counts
+        } catch (err) {
+            setError(err.message);
+        }
+
+    }
+
     return (
         <div>
             <button onClick={getGroups} disabled={loading}>
                 {loading ? "Loading..." : "View Groups"}
             </button>
             {error && <p role="alert">{error}</p>}
-            {!loading && !error && loaded && (
+            {!loading && loaded && (
                 <div>
                     {groups.length === 0 && (
                         <p>No delivery groups are currently available.</p>
@@ -45,6 +61,10 @@ export default function ViewGroups() {
                             )}</p>
                             <p>Members: {group.member_count}/6</p>
                             {group.is_full && <p>Full</p>}
+                            <button onClick={() => joinGroup(group.id)} disabled={group.is_full}>
+                                Join group
+                            </button>
+
                         </div>
                     ))}
                 </div>
