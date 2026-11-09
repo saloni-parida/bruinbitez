@@ -1,0 +1,30 @@
+.signup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 320px;
+  margin: 60px auto;
+  padding: 0 16px;
+  text-align: left;
+}
+
+.signup h1 {
+  margin: 0 0 12px;
+  text-align: center;
+}
+
+.signup input {
+  padding: 8px;
+  font-size: 16px;
+}
+
+.signup button {
+  margin-top: 12px;
+  padding: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.signup .msg { text-align: center; }
+.signup .success { color: green; }
+.signup .error { color: red; }
