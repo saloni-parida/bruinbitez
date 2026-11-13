@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./Signup.css";
 
-export default function Login() {
+export default function Login({ goToGroups }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -18,6 +18,7 @@ export default function Login() {
       const data = await response.json();
 
       if (response.ok) {
+        goToGroups();
         setSuccess(true);
         setMessage(data);
         setEmail('');

@@ -1,18 +1,20 @@
 const express = require('express');
-const mysql = require('mysql2/promise');
 const bcrypt = require('bcrypt');
 const cors = require('cors');
+const pool = require("./db");
+
+//added new
+const groupsRouter = require('./groups');
+
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-const pool = mysql.createPool({
-    host: '127.0.0.1',
-    user: 'root',
-    password: '',
-    database: 'userDB'
-});
+app.use('/api/groups', groupsRouter);
+app.use('/api/groups', require('./joinGroups')(pool));
+
+
 
 //create db entry
 async function createUser(name, email, hash) {
@@ -110,6 +112,10 @@ app.post('/signup', async (req, res) => {
     }
 });
 
+// Story 4: view available delivery groups
+app.use('/api/groups', require('./viewGroups')(pool));
+
+//login functionality
 app.post('/login', async (req, res) => {
     const {email, password} = req.body;
     if (typeof email !== 'string' || email.trim() === '') {

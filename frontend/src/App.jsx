@@ -1,7 +1,8 @@
+import { useState } from "react";
 import Login from "./Login";
 import Signup from "./Signup";
-import { useState } from "react";
-
+import CreateGroup from "./CreateGroup";
+import ViewGroups from "./ViewGroups";
 
 function App() {
   const [page, setPage] = useState('signup');
@@ -13,12 +14,20 @@ function App() {
       </div>
     );
   }
-  else {
+  else if (page === 'login'){
     return (
     <div>
-      <Login/>
+      <Login goToGroups={() => setPage('groups')}/>
     </div>
     );
   } 
+  else if (page === 'groups') {
+    return (
+      <div>
+        <CreateGroup />
+        <ViewGroups />
+      </div>
+  );
+  }
 }
 export default App;
