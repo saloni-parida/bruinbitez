@@ -1,11 +1,24 @@
 import Login from "./Login";
 import Signup from "./Signup";
+import { useState } from "react";
+
 
 function App() {
-  return (
+  const [page, setPage] = useState('signup');
+  
+  if (page === 'signup') {
+    return (
+      <div>
+        <Signup goToLogin={() => setPage('login')}/>
+      </div>
+    );
+  }
+  else {
+    return (
     <div>
-      <Signup/>
       <Login/>
     </div>
-  )};
+    );
+  } 
+}
 export default App;
