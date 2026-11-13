@@ -131,6 +131,9 @@ app.post('/login', async (req, res) => {
     }
     try {
         const user = await fetchUser(email);
+        if (!user) {
+            return res.status(401).json('Invalid credentials');
+        }
         const isMatch = await bcrypt.compare(password, user[0].password);
         if (isMatch) {
             res.status(200).json('Login successful');

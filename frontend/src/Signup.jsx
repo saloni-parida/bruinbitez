@@ -35,7 +35,7 @@ export default function Signup() {
   }
 
   return (
-    <form className="signup" onSubmit={handleSubmit}>
+    <form className="auth" onSubmit={handleSubmit}>
       <h1>Sign up</h1>
 
       <label htmlFor="name">Name</label>
