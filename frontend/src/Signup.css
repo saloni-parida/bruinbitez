@@ -1,0 +1,30 @@
+.auth {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 320px;
+  margin: 60px auto;
+  padding: 0 16px;
+  text-align: left;
+}
+
+.auth h1 {
+  margin: 0 0 12px;
+  text-align: center;
+}
+
+.auth input {
+  padding: 8px;
+  font-size: 16px;
+}
+
+.auth button {
+  margin-top: 12px;
+  padding: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.auth .msg { text-align: center; }
+.auth .success { color: green; }
+.auth .error { color: red; }
