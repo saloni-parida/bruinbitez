@@ -1,8 +1,10 @@
 const express = require('express');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcrypt');
+const cors = require('cors');
 
 const app = express();
+app.use(cors());
 app.use(express.json());
 
 const pool = mysql.createPool({
@@ -25,22 +27,40 @@ async function createUser(name, email, hash) {
         console.log(err.code);
         throw err;
     }    
-}   
+}
+
+//fetch user
+async function fetchUser(email) {
+    try {
+        const [row] = await pool.execute(
+            'SELECT * FROM users WHERE email = ?',
+            [email]
+        );
+
+        if (row.length === 0) {
+            return null;
+        }
+        return row;
+    } catch (err) {
+        console.log(err.code);
+        throw err;
+    }
+}
 
 app.post('/signup', async (req, res) => {
     const { name, email, password } = req.body;
     
     //check non empty string and not null
     if (typeof name !== 'string' || name.trim() === '') {
-        res.status(400).json("error name");
+        res.status(400).json("Enter your first and last name (letters only).");
         return;
     }
     if (typeof email !== 'string' || email.trim() === '') {
-        res.status(400).json("error email");
+        res.status(400).json("Enter a valid email address.");
         return;
     }
     if (typeof password !== 'string' || password.trim() === '') {
-        res.status(400).json("error pass");
+        res.status(400).json("Password doesn't meet the requirements.");
         return;
     }
 
@@ -50,7 +70,7 @@ app.post('/signup', async (req, res) => {
         console.log("email correct");
     }
     else {
-        res.status(400).json("error email");
+        res.status(400).json("Enter a valid email address.");
         return;
     }
 
@@ -60,7 +80,7 @@ app.post('/signup', async (req, res) => {
         console.log("name correct");
     }
     else {
-        res.status(400).json("error name");
+        res.status(400).json("Enter your first and last name (letters only).");
         return;
     }
 
@@ -70,7 +90,7 @@ app.post('/signup', async (req, res) => {
         console.log("pass correct");
     }
     else {
-        res.status(400).json("error pass");
+        res.status(400).json("Password doesn't meet the requirements.");
         return;
     }
 
@@ -82,13 +102,50 @@ app.post('/signup', async (req, res) => {
         return res.status(200).json(userId);
     } catch (err) {
         if (err.code === 'ER_DUP_ENTRY') {
-            return res.status(409).json("email used");
+            return res.status(409).json("An account with that email already exists.");
         }
         console.error(err);
 
-        return res.status(500).json("server error");
+        return res.status(500).json("Something went wrong. Try again.");
     }
 });
+
+app.post('/login', async (req, res) => {
+    const {email, password} = req.body;
+    if (typeof email !== 'string' || email.trim() === '') {
+        res.status(400).json("Enter a valid email address.");
+        return;
+    }
+    if (typeof password !== 'string' || password.trim() === '') {
+        res.status(400).json("Empty");
+        return;
+    }
+    //validate email
+    const emailRegex = /^[a-zA-Z0-9.-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (emailRegex.test(email)) {
+        console.log("email correct");
+    }
+    else {
+        res.status(400).json("Enter a valid email address.");
+        return;
+    }
+    try {
+        const user = await fetchUser(email);
+        if (!user) {
+            return res.status(401).json('Invalid credentials');
+        }
+        const isMatch = await bcrypt.compare(password, user[0].password);
+        if (isMatch) {
+            res.status(200).json('Login successful');
+        } 
+        else {
+            res.status(401).json('Invalid credentials');
+        }
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json("Something went wrong. Try again.");
+    }
+}) 
 
 app.listen(3000, () => {
     console.log("Express server listening on port 3000");
