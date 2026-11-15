@@ -28,3 +28,14 @@ CREATE TABLE IF NOT EXISTS group_members (
   FOREIGN KEY (delivery_id) REFERENCES delivery_groups(delivery_id),
   FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
+
+CREATE TABLE IF NOT EXISTS messages (
+  message_id INT AUTO_INCREMENT PRIMARY KEY,
+  delivery_id INT NOT NULL,
+  user_id INT NOT NULL,
+  content VARCHAR(1000) NOT NULL,
+  sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (delivery_id) REFERENCES delivery_groups(delivery_id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+  INDEX idx_messages_group_time (delivery_id, sent_at)
+);
