@@ -115,6 +115,9 @@ app.post('/signup', async (req, res) => {
 // Story 4: view available delivery groups
 app.use('/api/groups', require('./viewGroups')(pool));
 
+// Group chat: get messages for a group
+app.use('/api/groups', require('./getMessages')(pool));
+
 //login functionality
 app.post('/login', async (req, res) => {
     const {email, password} = req.body;
