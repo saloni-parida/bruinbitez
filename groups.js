@@ -84,4 +84,27 @@ router.post("/", async (req, res) => {
     }
 });
 
+router.delete("/:deliveryId/membership", async (req, res) => {
+    const userId = req.userId;
+    if (!userId) {
+        return res.status(401).json({ error: "Not logged in" });
+    }
+
+    const deliveryId = Number(req.params.deliveryId);
+    if (!Number.isSafeInteger(deliveryId) || deliveryId < 1) {
+        return res.status(400).json({ error: "Invalid group" });
+    }
+
+    try {
+        await pool.execute(
+            "DELETE FROM group_members WHERE delivery_id = ? AND user_id = ?",
+            [deliveryId, userId]
+        );
+        return res.status(204).end();
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ error: "Could not leave group" });
+    }
+});
+
 module.exports = router;
