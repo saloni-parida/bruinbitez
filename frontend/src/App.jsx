@@ -28,7 +28,7 @@ function App() {
   else if (page === 'groups') {
     return (
       <div>
-        <CreateGroup />
+        <CreateGroup token={token} />
         <ViewGroups token={token} />
       </div>
   );
