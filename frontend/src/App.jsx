@@ -6,6 +6,7 @@ import ViewGroups from "./ViewGroups";
 
 function App() {
   const [page, setPage] = useState('signup');
+  const [token, setToken] = useState(null);
   
   if (page === 'signup') {
     return (
@@ -17,7 +18,10 @@ function App() {
   else if (page === 'login'){
     return (
     <div>
-      <Login goToGroups={() => setPage('groups')}/>
+      <Login goToGroups={(token) => {
+          setToken(token);
+          setPage('groups');
+        }}/>
     </div>
     );
   } 
@@ -25,7 +29,7 @@ function App() {
     return (
       <div>
         <CreateGroup />
-        <ViewGroups />
+        <ViewGroups token={token} />
       </div>
   );
   }

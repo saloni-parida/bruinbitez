@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function ViewGroups() {
+export default function ViewGroups({ token }) {
     const [groups, setGroups] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -28,7 +28,10 @@ export default function ViewGroups() {
     async function joinGroup(deliveryId) {
         setError("");
         try {
-            const response = await fetch(`/api/groups/${deliveryId}/join`, { method: "POST" });
+            const response = await fetch(`/api/groups/${deliveryId}/join`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` },
+            });
             const data = await response.json();
             if (!response.ok) {
                 throw new Error(data.error);
