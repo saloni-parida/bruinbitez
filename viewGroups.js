@@ -7,7 +7,17 @@ module.exports = function (pool) {
     const router = express.Router();
 
     // GET /api/groups: list upcoming groups, soonest first
-    router.get('/', async (req, res) => {
+    router.get('/', (req, res) => listGroups(req, res));
+
+    router.get('/mine', (req, res) => {
+        if (!req.userId) {
+            return res.status(401).json({ error: 'Not logged in' });
+        }
+
+        return listGroups(req, res, true);
+    });
+
+    async function listGroups(req, res, mineOnly = false) {
         try {
             const [rows] = await pool.execute(`
                 SELECT g.delivery_id AS id,
@@ -20,8 +30,9 @@ module.exports = function (pool) {
                 LEFT JOIN group_members m ON m.delivery_id = g.delivery_id
                 WHERE TIMESTAMP(g.delivery_date, g.delivery_time) > NOW()
                 GROUP BY g.delivery_id
+                HAVING (? = FALSE OR viewer_membership_count > 0)
                 ORDER BY g.delivery_date ASC, g.delivery_time ASC
-            `, [req.userId ?? null]);
+            `, [req.userId ?? null, mineOnly]);
 
             const groups = rows.map(({ viewer_membership_count, ...group }) => ({
                 ...group,
@@ -34,7 +45,7 @@ module.exports = function (pool) {
             console.error(err);
             return res.status(500).json({ error: 'server error' });
         }
-    });
+    }
 
     return router;
 };

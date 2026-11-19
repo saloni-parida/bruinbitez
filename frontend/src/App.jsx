@@ -3,6 +3,7 @@ import Login from "./Login";
 import Signup from "./Signup";
 import CreateGroup from "./CreateGroup";
 import ViewGroups from "./ViewGroups";
+import MyDeliveryGroups from "./MyDeliveryGroups";
 
 function App() {
   const [page, setPage] = useState('signup');
@@ -30,6 +31,7 @@ function App() {
       <div>
         <CreateGroup token={token} />
         <ViewGroups token={token} />
+        <MyDeliveryGroups token={token} />
       </div>
   );
   }
