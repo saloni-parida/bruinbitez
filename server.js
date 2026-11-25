@@ -2,6 +2,8 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const cors = require('cors');
 const pool = require("./db");
+const http = require('http');
+const {initChatSocket} = require('./chatSocket');
 
 //added new
 const groupsRouter = require('./groups');
@@ -156,6 +158,9 @@ app.post('/login', async (req, res) => {
     }
 }) 
 
-app.listen(3000, () => {
+const server = http.createServer(app);
+initChatSocket(server, pool);
+
+server.listen(3000, () => {
     console.log("Express server listening on port 3000");
 });
