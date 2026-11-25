@@ -2,7 +2,6 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const cors = require('cors');
 const jwt = require('jsonwebtoken');
-const { randomBytes } = require('node:crypto');
 const pool = require("./db");
 
 //added new
@@ -12,7 +11,11 @@ const groupsRouter = require('./groups');
 const app = express();
 app.use(cors());
 app.use(express.json());
-const jwtSecret = process.env.JWT_SECRET || randomBytes(32).toString('hex');
+const jwtSecret = process.env.JWT_SECRET;
+if (!jwtSecret) {
+    console.error("Missing JWT_SECRET in .env");
+    process.exit(1);
+}
 
 app.use('/api/groups', (req, res, next) => {
     const authorization = req.get('Authorization');
