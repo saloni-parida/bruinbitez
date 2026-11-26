@@ -66,13 +66,13 @@ app.post('/signup', async (req, res) => {
         return;
     }
 
-    //validate email
-    const emailRegex = /^[a-zA-Z0-9.-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    //validate email (ucla only)
+    const emailRegex = /^[a-zA-Z0-9.-]+@(g\.)?ucla\.edu$/;
     if (emailRegex.test(email)) {
         console.log("email correct");
     }
     else {
-        res.status(400).json("Enter a valid email address.");
+        res.status(400).json("Enter a valid UCLA email address.");
         return;
     }
 
