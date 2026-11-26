@@ -50,7 +50,15 @@ export default function MyDeliveryGroups({ token }) {
     }
 
     return (
+
         <section>
+            <div>
+                {groups && (
+                <div className="card joined-card">
+                    <p>Groups Joined: {groups.length}</p>
+                </div>
+                )}
+            </div>
             <button onClick={loadGroups} disabled={loading || leaving}>
                 {loading ? "Loading..." : "My Delivery Groups"}
             </button>
