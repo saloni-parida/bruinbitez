@@ -36,7 +36,6 @@ export default function Login({ goToGroups, goToSignup }) {
   return (
     <form className="auth" onSubmit={handleSubmit}>
       <h1>Log In</h1>
-      {notice && <p className="msg success">{notice}</p>}
 
       <label htmlFor="email">Email</label>
       <input type="email" id="email" value={email} onChange={e => setEmail(e.target.value)} />
