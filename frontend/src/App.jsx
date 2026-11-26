@@ -7,22 +7,37 @@ import MyDeliveryGroups from "./MyDeliveryGroups";
 
 function App() {
   const [page, setPage] = useState('signup');
+  const [pageLogin, setPageLogin] = useState('login');
+  const [notice, setNotice] = useState('');
   const [token, setToken] = useState(null);
   
   if (page === 'signup') {
     return (
       <div>
-        <Signup goToLogin={() => setPage('login')}/>
+        <Signup 
+          onSignupSuccess={() => {
+            setNotice('Account created! Please log in.');
+            setPage('login');
+          }}
+          goToLogin={() => {
+            setNotice('');     
+            setPage('login');
+          }}
+        />
       </div>
     );
   }
   else if (page === 'login'){
     return (
     <div>
-      <Login goToGroups={(token) => {
+      <Login
+        notice={notice}
+        goToSignup={() => setPage('signup')}
+        goToGroups={(token) => {
           setToken(token);
           setPage('groups');
-        }}/>
+        }}
+      />
     </div>
     );
   } 
