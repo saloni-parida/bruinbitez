@@ -1,6 +1,7 @@
 :root {
   --green: #7bbf7f;
   --green-light: #cdeccf;
+  --green-dark: #123e15;
   --dark: #1c1f1c;
   --text: #1c1f1c;
   --muted: #6b726b;
@@ -101,8 +102,13 @@ button:disabled {
   margin-top: 10px;
 }
 
+.joined-card {
+  background: var(--green-light);
+  color: var(--green-dark);
+}
+
 .group-card {
-  background: var(--dark);
+  background: var(--green-dark);
   color: white;
   border-radius: 20px;
   padding: 16px;
@@ -110,15 +116,26 @@ button:disabled {
 }
 
 .group-card p {
-  color: #c9d1c9;
+  color: #9ef09e;
 }
+
+.group-card.full { 
+  background: var(--dark);
+  color: white;
+  border-radius: 20px;
+  padding: 16px;
+  margin-top: 12px;
+}  
+.group-card.full p {
+  color: #c9d1c9;
+} 
 
 .full-badge {
   display: inline-block;
-  background: var(--green-light);
+  background: var(--green-dark);
   color: var(--dark);
   border-radius: 999px;
-  padding: 2px 10px;
+  padding: 2px 10px; 
   font-size: 13px;
 }
 
