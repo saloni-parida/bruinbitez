@@ -25,7 +25,7 @@ function App() {
   else if (page === 'login'){
     return (
     <div>
-      <Login goToGroups={(token) => {
+      <Login goToSignup={() => setPage('signup')} goToGroups={(token) => {
           localStorage.setItem('token', token);
           setToken(token);
           setPage('groups');
@@ -35,11 +35,23 @@ function App() {
   } 
   else if (page === 'groups') {
     return (
-      <div>
-        <button onClick={logout}>Logout</button>
-        <CreateGroup token={token} />
-        <ViewGroups token={token} />
-        <MyDeliveryGroups token={token} />
+      <div className="page">
+        <div className="header">
+          <h1>BruinBitez</h1>
+          <button onClick={logout}>Logout</button>
+        </div>
+        <div className="card">
+          <h2>Create a Group</h2>
+          <CreateGroup token={token} />
+        </div>
+        <div className="card">
+          <h2>Available Groups</h2>
+          <ViewGroups token={token} />
+        </div>
+        <div className="card">
+          <h2>My Groups</h2>
+          <MyDeliveryGroups token={token} />
+        </div>
       </div>
   );
   }

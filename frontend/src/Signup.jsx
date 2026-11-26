@@ -52,7 +52,7 @@ export default function Signup({ goToLogin }) {
 
       {message && <p className={success ? "msg success" : "msg error"}>{message}</p>}
 
-      <button type="button" onClick={goToLogin}>Already have an account? Log in</button>
+      <button type="button" className="link-button" onClick={goToLogin}>Already have an account? Log in</button>
     </form>
   );
 }

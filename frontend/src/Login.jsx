@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./Signup.css";
 
-export default function Login({ goToGroups }) {
+export default function Login({ goToGroups, goToSignup }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -46,6 +46,8 @@ export default function Login({ goToGroups }) {
       <button type="submit">Login</button>
 
       {message && <p className={success ? "msg success" : "msg error"}>{message}</p>}
+
+      <button type="button" className="link-button" onClick={goToSignup}>No account? Sign up</button>
     </form>
   );
 }

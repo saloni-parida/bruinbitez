@@ -54,10 +54,10 @@ export default function MyDeliveryGroups({ token }) {
             <button onClick={loadGroups} disabled={loading || leaving}>
                 {loading ? "Loading..." : "My Delivery Groups"}
             </button>
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert" className="error">{error}</p>}
             {groups?.length === 0 && <p>You have no active delivery groups.</p>}
             {groups && groups.length > 0 && (
-                <ul>
+                <ul className="group-list">
                     {groups.map(group => (
                         <li key={group.id}>
                             <button onClick={() => setSelectedGroup(group)} disabled={leaving}>
@@ -68,7 +68,7 @@ export default function MyDeliveryGroups({ token }) {
                 </ul>
             )}
             {selectedGroup && (
-                <div>
+                <div className="group-card">
                     <h2>{selectedGroup.restaurant}</h2>
                     <p>Drop-off location: {selectedGroup.location}</p>
                     <p>Date: {new Date(selectedGroup.delivery_time).toLocaleDateString()}</p>
