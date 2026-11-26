@@ -8,6 +8,7 @@ import MyDeliveryGroups from "./MyDeliveryGroups";
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [page, setPage] = useState(token ? 'groups' : 'signup');
+  const [notice, setNotice] = useState('');
 
   function logout() {
     localStorage.removeItem('token');
@@ -18,18 +19,31 @@ function App() {
   if (page === 'signup') {
     return (
       <div>
-        <Signup goToLogin={() => setPage('login')}/>
+        <Signup 
+          onSignupSuccess={() => {
+            setNotice('Account created! Please log in.');
+            setPage('login');
+          }}
+          goToLogin={() => {
+            setNotice('');     
+            setPage('login');
+          }}
+        />
       </div>
     );
   }
   else if (page === 'login'){
     return (
     <div>
-      <Login goToGroups={(token) => {
+      <Login
+        notice={notice}
+        goToSignup={() => setPage('signup')}
+        goToGroups={(token) => {
           localStorage.setItem('token', token);
           setToken(token);
           setPage('groups');
-        }}/>
+        }}
+      />
     </div>
     );
   } 

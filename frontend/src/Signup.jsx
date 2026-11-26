@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./Signup.css";
 
-export default function Signup({ goToLogin }) {
+export default function Signup({ goToLogin, onSignupSuccess }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,11 +19,7 @@ export default function Signup({ goToLogin }) {
       const data = await response.json();
 
       if (response.ok) {
-        setSuccess(true);
-        setMessage("Account created!");
-        setName('');
-        setEmail('');
-        setPassword('');
+        onSignupSuccess();
       } else {
         setSuccess(false);
         setMessage(data || "Something went wrong. Try again.");
