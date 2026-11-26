@@ -1,12 +1,16 @@
 const express = require('express');
 
 const MAX_MEMBERS = 6;
-const TESTER_ID = 2; 
 
 module.exports = function (pool) {
     const router = express.Router();
 
     router.post('/:deliveryId/join', async (req, res) => {
+        const userId = req.userId;
+        if (!userId) {
+            return res.status(401).json({ error: 'Not logged in' });
+        }
+
         const deliveryId = Number(req.params.deliveryId);
         if (!Number.isInteger(deliveryId)) {
             return res.status(400).json({ error: 'Invalid group' });
@@ -32,16 +36,21 @@ module.exports = function (pool) {
             }
 
             const [counts] = await conn.execute(
-                'SELECT COUNT(*) AS member_count FROM group_members WHERE delivery_id = ?',
-                [deliveryId]
+                `SELECT COUNT(*) AS member_count,
+                        COUNT(CASE WHEN user_id = ? THEN 1 END) AS already_joined
+                 FROM group_members WHERE delivery_id = ?`,
+                [userId, deliveryId]
             );
+            if (counts[0].already_joined > 0) {
+                return res.status(409).json({ error: 'You already joined this group' });
+            }
             if (counts[0].member_count >= MAX_MEMBERS) {
                 return res.status(409).json({ error: 'This group is full. Please create another group or join a new one. ' });
             }
 
             await conn.execute(
                 'INSERT INTO group_members (delivery_id, user_id) VALUES (?, ?)',
-                [deliveryId, TESTER_ID]
+                [deliveryId, userId]
             );
 
             await conn.commit();

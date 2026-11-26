@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
 const cors = require('cors');
+const jwt = require('jsonwebtoken');
 const pool = require("./db");
 
 //added new
@@ -10,6 +11,28 @@ const groupsRouter = require('./groups');
 const app = express();
 app.use(cors());
 app.use(express.json());
+const jwtSecret = process.env.JWT_SECRET;
+if (!jwtSecret) {
+    console.error("Missing JWT_SECRET in .env");
+    process.exit(1);
+}
+
+app.use('/api/groups', (req, res, next) => {
+    const authorization = req.get('Authorization');
+    if (authorization) {
+        const match = /^Bearer (\S+)$/i.exec(authorization);
+        if (!match) {
+            return res.status(401).json({ error: 'Invalid authorization header' });
+        }
+        try {
+            const payload = jwt.verify(match[1], jwtSecret, { algorithms: ['HS256'] });
+            req.userId = payload.userId;
+        } catch {
+            return res.status(401).json({ error: 'Invalid or expired login token' });
+        }
+    }
+    next();
+});
 
 app.use('/api/groups', groupsRouter);
 app.use('/api/groups', require('./joinGroups')(pool));
@@ -115,6 +138,9 @@ app.post('/signup', async (req, res) => {
 // Story 4: view available delivery groups
 app.use('/api/groups', require('./viewGroups')(pool));
 
+// Group chat: get messages for a group
+app.use('/api/groups', require('./getMessages')(pool));
+
 //login functionality
 app.post('/login', async (req, res) => {
     const {email, password} = req.body;
@@ -142,7 +168,8 @@ app.post('/login', async (req, res) => {
         }
         const isMatch = await bcrypt.compare(password, user[0].password);
         if (isMatch) {
-            res.status(200).json('Login successful');
+            const token = jwt.sign({ userId: user[0].user_id }, jwtSecret, { expiresIn: '2h' });
+            return res.status(200).json({ token });
         } 
         else {
             res.status(401).json('Invalid credentials');

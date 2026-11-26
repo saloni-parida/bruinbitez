@@ -10,7 +10,7 @@ export default function Login({ goToGroups }) {
   async function handleSubmit(e) {
     e.preventDefault();
     try {
-      const response = await fetch("http://localhost:3000/login", {
+      const response = await fetch("/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password })
@@ -18,9 +18,9 @@ export default function Login({ goToGroups }) {
       const data = await response.json();
 
       if (response.ok) {
-        goToGroups();
+        goToGroups(data.token);
         setSuccess(true);
-        setMessage(data);
+        setMessage("Login successful");
         setEmail('');
         setPassword('');
       } else {

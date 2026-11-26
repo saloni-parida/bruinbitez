@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 
 
-export default function CreateGroup() {
+export default function CreateGroup({ token }) {
     const [restaurant, setRestaurant] = useState('');
     const [location, setLocation] = useState('');
     const [date, setDate] = useState('');
@@ -19,10 +19,13 @@ export default function CreateGroup() {
         console.log({ restaurant, location, date, time });
 
         try {
-            const response = await fetch("http://localhost:3000/api/groups", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ restaurant, location, date, time }),
+            const response = await fetch("/api/groups", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ restaurant, location, date, time }),
             });
 
             const data = await response.json();

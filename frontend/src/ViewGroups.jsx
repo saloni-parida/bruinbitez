@@ -1,16 +1,19 @@
 import { useState } from "react";
 
-export default function ViewGroups() {
+export default function ViewGroups({ token }) {
     const [groups, setGroups] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [joiningId, setJoiningId] = useState(null);
     const [error, setError] = useState("");
 
     async function getGroups() {
         setLoading(true);
         setError("");
         try {
-            const response = await fetch("http://localhost:3000/api/groups");
+            const response = await fetch("/api/groups", {
+                headers: { Authorization: `Bearer ${token}` },
+            });
             if (!response.ok) {
                 throw new Error("Could not load groups");
             }
@@ -24,11 +27,14 @@ export default function ViewGroups() {
         }
     }
 
-    
     async function joinGroup(deliveryId) {
+        setJoiningId(deliveryId);
         setError("");
         try {
-            const response = await fetch(`/api/groups/${deliveryId}/join`, { method: "POST" });
+            const response = await fetch(`/api/groups/${deliveryId}/join`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` },
+            });
             const data = await response.json();
             if (!response.ok) {
                 throw new Error(data.error);
@@ -36,13 +42,14 @@ export default function ViewGroups() {
             await getGroups(); // refresh the member counts
         } catch (err) {
             setError(err.message);
+        } finally {
+            setJoiningId(null);
         }
-
     }
 
     return (
         <div>
-            <button onClick={getGroups} disabled={loading}>
+            <button onClick={getGroups} disabled={loading || joiningId !== null}>
                 {loading ? "Loading..." : "View Groups"}
             </button>
             {error && <p role="alert">{error}</p>}
@@ -61,8 +68,8 @@ export default function ViewGroups() {
                             )}</p>
                             <p>Members: {group.member_count}/6</p>
                             {group.is_full && <p>Full</p>}
-                            <button onClick={() => joinGroup(group.id)} disabled={group.is_full}>
-                                Join group
+                            <button onClick={() => joinGroup(group.id)} disabled={group.is_full || group.is_member || joiningId !== null}>
+                                {group.is_member ? "Joined" : joiningId === group.id ? "Joining..." : "Join group"}
                             </button>
 
                         </div>
