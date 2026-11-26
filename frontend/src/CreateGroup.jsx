@@ -10,7 +10,8 @@ export default function CreateGroup({ token }) {
     async function handleSubmit(e) {
         e.preventDefault();
 
-        const formData = new FormData(e.target);
+        const form = e.currentTarget;
+        const formData = new FormData(form);
         const restaurant = formData.get("restaurant");
         const location = formData.get("location");
         const date = formData.get("date");
@@ -35,6 +36,7 @@ export default function CreateGroup({ token }) {
             }
 
             console.log(data.message, data.group);
+            form.reset();
         } 
         
         catch (err) {
@@ -47,13 +49,13 @@ export default function CreateGroup({ token }) {
             <label>Restaurant</label>
             <input type="text" id="restaurant" name="restaurant"/>
 
-            <label>Location</label>
+            <label>Pickup Location</label>
             <input type="text" id="location" name="location"/>
 
-            <label>Date</label>
+            <label>Order Date</label>
             <input type="date" id="date" name="date"/>
 
-            <label>Time</label>
+            <label>Order Time</label>
             <input type="time" id="time" name="time"/>
 
             <button type="submit">Create Group</button>
