@@ -6,9 +6,15 @@ import ViewGroups from "./ViewGroups";
 import MyDeliveryGroups from "./MyDeliveryGroups";
 
 function App() {
-  const [page, setPage] = useState('signup');
-  const [token, setToken] = useState(null);
-  
+  const [token, setToken] = useState(localStorage.getItem('token'));
+  const [page, setPage] = useState(token ? 'groups' : 'signup');
+
+  function logout() {
+    localStorage.removeItem('token');
+    setToken(null);
+    setPage('login');
+  }
+
   if (page === 'signup') {
     return (
       <div>
@@ -20,6 +26,7 @@ function App() {
     return (
     <div>
       <Login goToGroups={(token) => {
+          localStorage.setItem('token', token);
           setToken(token);
           setPage('groups');
         }}/>
@@ -29,6 +36,7 @@ function App() {
   else if (page === 'groups') {
     return (
       <div>
+        <button onClick={logout}>Logout</button>
         <CreateGroup token={token} />
         <ViewGroups token={token} />
         <MyDeliveryGroups token={token} />
