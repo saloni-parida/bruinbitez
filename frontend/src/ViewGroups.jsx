@@ -52,14 +52,14 @@ export default function ViewGroups({ token }) {
             <button onClick={getGroups} disabled={loading || joiningId !== null}>
                 {loading ? "Loading..." : "View Groups"}
             </button>
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert" className="error">{error}</p>}
             {!loading && loaded && (
                 <div>
                     {groups.length === 0 && (
                         <p>No delivery groups are currently available.</p>
                     )}
                     {groups.map((group) => (
-                        <div key={group.id}>
+                        <div key={group.id} className="group-card">
                             <h2>{group.restaurant}</h2>
                             <p>Drop-off location: {group.location}</p>
                             <p>Date: {new Date(group.delivery_time).toLocaleDateString()}</p>
@@ -67,7 +67,7 @@ export default function ViewGroups({ token }) {
                                 [], { hour: "numeric", minute: "2-digit" }
                             )}</p>
                             <p>Members: {group.member_count}/6</p>
-                            {group.is_full && <p>Full</p>}
+                            {group.is_full && <p className="full-badge">Full</p>}
                             <button onClick={() => joinGroup(group.id)} disabled={group.is_full || group.is_member || joiningId !== null}>
                                 {group.is_member ? "Joined" : joiningId === group.id ? "Joining..." : "Join group"}
                             </button>
