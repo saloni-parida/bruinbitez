@@ -71,7 +71,6 @@ function App() {
           <ViewGroups token={token} completedGroupIds={completedGroupIds} />
         </details>
         <div className="card">
-          <h2>My Groups</h2>
           <MyDeliveryGroups
             token={token}
             onOrderCompleted={(id) => setCompletedGroupIds(ids => [...ids, id])}
