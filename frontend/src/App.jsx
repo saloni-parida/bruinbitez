@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Login from "./Login";
 import Signup from "./Signup";
 import CreateGroup from "./CreateGroup";
@@ -18,6 +18,13 @@ function App() {
     setToken(null);
     setPage('login');
   }
+
+  useEffect(() => {
+    if (!token) return;
+    const { exp } = JSON.parse(atob(token.split('.')[1]));
+    const timer = setTimeout(logout, exp * 1000 - Date.now());
+    return () => clearTimeout(timer);
+  }, [token]);
 
   if (page === 'signup') {
     return (
