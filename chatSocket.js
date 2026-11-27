@@ -28,11 +28,13 @@ function initChatSocket(server, pool, jwtSecret) {
 
             try {
                 const [rows] = await pool.execute(
-                    'SELECT 1 FROM group_members WHERE delivery_id = ? AND user_id = ?',
+                    `SELECT 1 FROM group_members m
+                     JOIN delivery_groups g ON g.delivery_id = m.delivery_id
+                     WHERE m.delivery_id = ? AND m.user_id = ? AND g.completed_at IS NULL`,
                     [deliveryId, userId]
                 );
                 if (rows.length === 0) {
-                    socket.emit('join_error', 'You are not a member of this group');
+                    socket.emit('join_error', 'This group chat is unavailable');
                     return;
                 }
                 socket.join(`group-${deliveryId}`);
