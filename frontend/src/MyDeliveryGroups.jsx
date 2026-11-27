@@ -1,14 +1,18 @@
 import { useState } from "react";
 
-export default function MyDeliveryGroups({ token, openChat }) {
+export default function MyDeliveryGroups({ token, openChat, onOrderCompleted }) {
     const [groups, setGroups] = useState(null);
     const [selectedGroup, setSelectedGroup] = useState(null);
     const [loading, setLoading] = useState(false);
     const [leaving, setLeaving] = useState(false);
+    const [completing, setCompleting] = useState(false);
+    const [confirmations, setConfirmations] = useState({});
+    const [notice, setNotice] = useState("");
     const [error, setError] = useState("");
 
     async function loadGroups() {
         setLoading(true);
+        setNotice("");
         setError("");
         setGroups(null);
         setSelectedGroup(null);
@@ -42,12 +46,44 @@ export default function MyDeliveryGroups({ token, openChat }) {
             }
             setGroups(currentGroups => currentGroups.filter(group => group.id !== deliveryId));
             setSelectedGroup(null);
+            setConfirmations(current => ({ ...current, [deliveryId]: null }));
         } catch (err) {
             setError(err.message);
         } finally {
             setLeaving(false);
         }
     }
+
+    async function completeOrder(deliveryId) {
+        setCompleting(true);
+        setNotice("");
+        setError("");
+        try {
+            const response = await fetch(`/api/groups/${deliveryId}/complete`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            const data = await response.json().catch(() => null);
+            if (!response.ok || typeof data?.completed !== "boolean") {
+                throw new Error(data?.error || "Could not confirm order completion.");
+            }
+
+            if (data.completed) {
+                setGroups(current => current.filter(group => group.id !== deliveryId));
+                setSelectedGroup(null);
+                setNotice("Order complete. Group chat is closed.");
+                onOrderCompleted(deliveryId);
+            } else {
+                setConfirmations(current => ({ ...current, [deliveryId]: true }));
+            }
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setCompleting(false);
+        }
+    }
+
+    const confirmation = confirmations[selectedGroup?.id];
 
     return (
 
@@ -59,16 +95,17 @@ export default function MyDeliveryGroups({ token, openChat }) {
                 </div>
                 )}
             </div>
-            <button onClick={loadGroups} disabled={loading || leaving}>
+            <button onClick={loadGroups} disabled={loading || leaving || completing}>
                 {loading ? "Loading..." : "My Delivery Groups"}
             </button>
+            {notice && <p role="status">{notice}</p>}
             {error && <p role="alert" className="error">{error}</p>}
             {groups?.length === 0 && <p>You have no active delivery groups.</p>}
             {groups && groups.length > 0 && (
                 <ul className="group-list">
                     {groups.map(group => (
                         <li key={group.id}>
-                            <button onClick={() => setSelectedGroup(group)} disabled={leaving}>
+                            <button onClick={() => setSelectedGroup(group)} disabled={leaving || completing}>
                                 {group.restaurant} · {group.location} · {new Date(group.delivery_time).toLocaleString()}
                             </button>
                         </li>
@@ -85,11 +122,14 @@ export default function MyDeliveryGroups({ token, openChat }) {
                     )}</p>
                     <p>Members: {selectedGroup.member_count}/6</p>
 
-                    <button onClick={() => openChat(selectedGroup)}>Chat</button>
-                   
-                    <button onClick={() => leaveGroup(selectedGroup.id)} disabled={leaving}>
+                    <button onClick={() => openChat(selectedGroup)} disabled={completing}>Chat</button>
+                    <button onClick={() => leaveGroup(selectedGroup.id)} disabled={leaving || completing}>
                         {leaving ? "Leaving..." : "Leave Group"}
                     </button>
+                    <button onClick={() => completeOrder(selectedGroup.id)} disabled={loading || leaving || completing || Boolean(confirmation)}>
+                        {completing ? "Confirming..." : "Mark Order Complete"}
+                    </button>
+                    {confirmation && <p role="status">Completion confirmed. Waiting for other members.</p>}
                 </div>
             )}
         </section>

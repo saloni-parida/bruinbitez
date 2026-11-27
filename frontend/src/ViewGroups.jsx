@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function ViewGroups({ token }) {
+export default function ViewGroups({ token, completedGroupIds }) {
     const [groups, setGroups] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -47,6 +47,8 @@ export default function ViewGroups({ token }) {
         }
     }
 
+    const availableGroups = groups.filter(group => !completedGroupIds.includes(group.id));
+
     return (
         <div>
             <button onClick={getGroups} disabled={loading || joiningId !== null}>
@@ -55,10 +57,10 @@ export default function ViewGroups({ token }) {
             {error && <p role="alert" className="error">{error}</p>}
             {!loading && loaded && (
                 <div>
-                    {groups.length === 0 && (
+                    {availableGroups.length === 0 && (
                         <p>No delivery groups are currently available.</p>
                     )}
-                    {groups.map((group) => (
+                    {availableGroups.map((group) => (
                         <div key={group.id} className={group.is_full ? "group-card full" : "group-card"}>
                             <h2>{group.restaurant}</h2>
                             {group.is_full && <p className="full-badge">Full</p>}

@@ -10,6 +10,7 @@ function App() {
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [page, setPage] = useState(token ? 'groups' : 'signup');
   const [notice, setNotice] = useState('');
+  const [completedGroupIds, setCompletedGroupIds] = useState([]);
   const [chatGroup, setChatGroup] = useState(null);
   const userId = token ? JSON.parse(atob(token.split('.')[1])).userId : null;
 
@@ -67,12 +68,13 @@ function App() {
         </div>
         <div className="card">
           <h2>Available Groups</h2>
-          <ViewGroups token={token} />
+          <ViewGroups token={token} completedGroupIds={completedGroupIds} />
         </div>
         <div className="card">
           <h2>My Groups</h2>
           <MyDeliveryGroups
             token={token}
+            onOrderCompleted={(id) => setCompletedGroupIds(ids => [...ids, id])}
             openChat={(group) => {
               setChatGroup(group);
               setPage('chat');
