@@ -1,6 +1,6 @@
 const express = require('express');
-const requireMember = require('./requireMember');
-const { updateStatusFromReports } = require('./reportStatus');
+const requireMember = require('../middleware/requireMember');
+const { updateStatusFromReports } = require('../services/reportStatus');
 
 module.exports = function (pool) {
     const router = express.Router();
