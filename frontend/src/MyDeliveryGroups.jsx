@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export default function MyDeliveryGroups({ token, openChat, onOrderCompleted }) {
     const [groups, setGroups] = useState(null);
@@ -10,7 +10,7 @@ export default function MyDeliveryGroups({ token, openChat, onOrderCompleted }) 
     const [notice, setNotice] = useState("");
     const [error, setError] = useState("");
 
-    async function loadGroups() {
+    const loadGroups = useCallback(async () => {
         setLoading(true);
         setNotice("");
         setError("");
@@ -30,7 +30,11 @@ export default function MyDeliveryGroups({ token, openChat, onOrderCompleted }) 
         } finally {
             setLoading(false);
         }
-    }
+    }, [token]);
+
+    useEffect(() => {
+        loadGroups();
+    }, [loadGroups]);
 
     async function leaveGroup(deliveryId) {
         setLeaving(true);
@@ -95,9 +99,7 @@ export default function MyDeliveryGroups({ token, openChat, onOrderCompleted }) 
                 </div>
                 )}
             </div>
-            <button onClick={loadGroups} disabled={loading || leaving || completing}>
-                {loading ? "Loading..." : "My Delivery Groups"}
-            </button>
+            {loading && <p role="status">Loading your groups...</p>}
             {notice && <p role="status">{notice}</p>}
             {error && <p role="alert" className="error">{error}</p>}
             {groups?.length === 0 && <p>You have no active delivery groups.</p>}

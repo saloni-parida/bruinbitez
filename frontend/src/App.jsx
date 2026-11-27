@@ -66,10 +66,10 @@ function App() {
           <h2>Create a Group</h2>
           <CreateGroup token={token} />
         </div>
-        <div className="card">
-          <h2>Available Groups</h2>
+        <details className="card" open>
+          <summary><h2 style={{ display: "inline" }}>Available Groups</h2></summary>
           <ViewGroups token={token} completedGroupIds={completedGroupIds} />
-        </div>
+        </details>
         <div className="card">
           <h2>My Groups</h2>
           <MyDeliveryGroups

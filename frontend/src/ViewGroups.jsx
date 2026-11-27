@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export default function ViewGroups({ token, completedGroupIds }) {
     const [groups, setGroups] = useState([]);
@@ -7,7 +7,7 @@ export default function ViewGroups({ token, completedGroupIds }) {
     const [joiningId, setJoiningId] = useState(null);
     const [error, setError] = useState("");
 
-    async function getGroups() {
+    const getGroups = useCallback(async () => {
         setLoading(true);
         setError("");
         try {
@@ -25,7 +25,11 @@ export default function ViewGroups({ token, completedGroupIds }) {
         } finally {
             setLoading(false);
         }
-    }
+    }, [token]);
+
+    useEffect(() => {
+        getGroups();
+    }, [getGroups]);
 
     async function joinGroup(deliveryId) {
         setJoiningId(deliveryId);
@@ -51,9 +55,7 @@ export default function ViewGroups({ token, completedGroupIds }) {
 
     return (
         <div>
-            <button onClick={getGroups} disabled={loading || joiningId !== null}>
-                {loading ? "Loading..." : "View Groups"}
-            </button>
+            {loading && <p role="status">Loading available groups...</p>}
             {error && <p role="alert" className="error">{error}</p>}
             {!loading && loaded && (
                 <div>
