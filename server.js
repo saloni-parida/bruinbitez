@@ -178,6 +178,10 @@ app.use('/api/groups', require('./getMessages')(pool));
 // Reports: submit a report from a group chat
 app.use('/api/groups', require('./reports')(pool));
 
+// Admin: view all groups and review reports
+const requireAdmin = require('./requireAdmin');
+app.use('/api/admin', requireAdmin, require('./admin')(pool));
+
 //login functionality
 app.post('/login', async (req, res) => {
     const {email, password} = req.body;
