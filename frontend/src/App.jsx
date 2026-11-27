@@ -4,11 +4,14 @@ import Signup from "./Signup";
 import CreateGroup from "./CreateGroup";
 import ViewGroups from "./ViewGroups";
 import MyDeliveryGroups from "./MyDeliveryGroups";
+import GroupChat from "./GroupChat";
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [page, setPage] = useState(token ? 'groups' : 'signup');
   const [notice, setNotice] = useState('');
+  const [chatGroup, setChatGroup] = useState(null);
+  const userId = token ? JSON.parse(atob(token.split('.')[1])).userId : null;
 
   function logout() {
     localStorage.removeItem('token');
@@ -61,10 +64,28 @@ function App() {
         </div>
         <div className="card">
           <h2>My Groups</h2>
-          <MyDeliveryGroups token={token} />
+          <MyDeliveryGroups
+            token={token}
+            openChat={(group) => {
+              setChatGroup(group);
+              setPage('chat');
+            }}
+          />
         </div>
       </div>
   );
+  }
+  else if (page === 'chat') {
+    return (
+      <div className="page">
+        <GroupChat
+          groupId={chatGroup.id}
+          userId={userId}
+          token={token}
+          onBack={() => setPage('groups')}
+        />
+      </div>
+    );
   }
 }
 export default App;

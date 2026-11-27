@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function MyDeliveryGroups({ token }) {
+export default function MyDeliveryGroups({ token, openChat }) {
     const [groups, setGroups] = useState(null);
     const [selectedGroup, setSelectedGroup] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -84,6 +84,9 @@ export default function MyDeliveryGroups({ token }) {
                         [], { hour: "numeric", minute: "2-digit" }
                     )}</p>
                     <p>Members: {selectedGroup.member_count}/6</p>
+
+                    <button onClick={() => openChat(selectedGroup)}>Chat</button>
+                   
                     <button onClick={() => leaveGroup(selectedGroup.id)} disabled={leaving}>
                         {leaving ? "Leaving..." : "Leave Group"}
                     </button>
