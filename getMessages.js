@@ -26,5 +26,15 @@ module.exports = function (pool) {
         }
     });
 
+    router.post('/:id/messages', requireMember(pool), async (req, res) => {
+        const { content } = req.body;
+        if (typeof content !== 'string' || content.trim() === '') {
+            return res.status(400).json({ error: 'Message cannot be empty' });
+        }
+        if (content.length > 1000) {
+            return res.status(400).json({ error: 'Message is too long (max 1000 characters)' });
+        }
+    });
+
     return router;
 };
