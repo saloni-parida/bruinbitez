@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from "react";
+import ReportModal from "./ReportModal";
 import "./GroupChat.css";
 
-function GroupChat({ groupId, userId, token, onBack }) {
+function GroupChat({ groupId, userId, token, onBack, onRestricted, onLoggedOut }) {
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   const messagesEndRef = useRef(null);
 
@@ -23,6 +25,15 @@ function GroupChat({ groupId, userId, token, onBack }) {
       });
 
       const data = await response.json();
+
+      if (response.status === 401) {
+        onLoggedOut();
+        return;
+      }
+      if (response.status === 403 && data.error === 'account_restricted') {
+        onRestricted();      // app fetches /api/me again and sees the new status
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(data.error || "Failed to load messages.");
@@ -105,14 +116,15 @@ function GroupChat({ groupId, userId, token, onBack }) {
     <div className="group-chat">
 
       <div className="chat-header">
-        <button
-          className="chat-back-button"
-          onClick={onBack}
-        >
+        <button className="chat-back-button" onClick={onBack}>
           ← Back
         </button>
 
         <h2>Group Chat</h2>
+        <button className="report-button" onClick={() => setReportOpen(true)}>
+          Report user
+        </button>
+
       </div>
 
       {error && (
@@ -176,8 +188,18 @@ function GroupChat({ groupId, userId, token, onBack }) {
         </button>
       </form>
 
+      {reportOpen && (
+        <ReportModal
+          messages={messages}
+          userId={userId}
+          groupId={groupId}
+          token={token}
+          onClose={() => setReportOpen(false)}
+        />
+      )}
     </div>
   );
+
 }
 
 export default GroupChat;
