@@ -1,17 +1,19 @@
 const { Server } = require('socket.io');
+const jwt = require('jsonwebtoken');
 
 let io;
 
-function initChatSocket(server, pool) {
+function initChatSocket(server, pool, jwtSecret) {
     io = new Server(server, {
         cors: { origin: 'http://localhost:5173' },
         maxHttpBufferSize: 1000
     });
 
     io.on('connection', (socket) => {
-        // TODO: replace with the logged-in user once login sessions are merged
-        const userId = Number(socket.handshake.auth.userId);
-        if (!Number.isInteger(userId) || userId <= 0) {
+        let userId;
+        try {
+            userId = jwt.verify(socket.handshake.auth.token, jwtSecret).userId;
+        } catch {
             socket.disconnect();
             return;
         }
