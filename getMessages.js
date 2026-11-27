@@ -1,5 +1,6 @@
 const express = require('express');
 const requireMember = require('./requireMember');
+const { emitMessage } = require('./chatSocket');
 
 module.exports = function (pool) {
     const router = express.Router();
@@ -20,6 +21,41 @@ module.exports = function (pool) {
                 [req.deliveryId]
             );
             return res.status(200).json(rows);
+        } catch (err) {
+            console.error(err);
+            return res.status(500).json({ error: 'server error' });
+        }
+    });
+
+    router.post('/:id/messages', requireMember(pool), async (req, res) => {
+        const { content } = req.body;
+        if (typeof content !== 'string' || content.trim() === '') {
+            return res.status(400).json({ error: 'Message cannot be empty' });
+        }
+        if (content.length > 1000) {
+            return res.status(400).json({ error: 'Message is too long (max 1000 characters)' });
+        }
+
+        try {
+            const [result] = await pool.execute(
+                'INSERT INTO messages (delivery_id, user_id, content) VALUES (?, ?, ?)',
+                [req.deliveryId, req.userId, content]
+            );
+
+            const [rows] = await pool.execute(
+                `SELECT m.message_id id,
+                        m.delivery_id,
+                        m.user_id,
+                        u.full_name sender_name,
+                        m.content,
+                        DATE_FORMAT(m.sent_at, '%Y-%m-%dT%H:%i:%s') sent_at
+                 FROM messages m
+                 JOIN users u ON u.user_id = m.user_id
+                 WHERE m.message_id = ?`,
+                [result.insertId]
+            );
+            emitMessage(req.deliveryId, rows[0]);
+            return res.status(201).json(rows[0]);
         } catch (err) {
             console.error(err);
             return res.status(500).json({ error: 'server error' });
