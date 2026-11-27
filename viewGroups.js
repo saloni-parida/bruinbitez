@@ -28,11 +28,12 @@ module.exports = function (pool) {
                        COUNT(CASE WHEN m.user_id = ? THEN 1 END) AS viewer_membership_count
                 FROM delivery_groups g
                 LEFT JOIN group_members m ON m.delivery_id = g.delivery_id
-                WHERE TIMESTAMP(g.delivery_date, g.delivery_time) > NOW()
+                WHERE g.completed_at IS NULL
+                  AND (? OR TIMESTAMP(g.delivery_date, g.delivery_time) > NOW())
                 GROUP BY g.delivery_id
                 HAVING (? = FALSE OR viewer_membership_count > 0)
                 ORDER BY g.delivery_date ASC, g.delivery_time ASC
-            `, [req.userId ?? null, mineOnly]);
+            `, [req.userId ?? null, mineOnly, mineOnly]);
 
             const groups = rows.map(({ viewer_membership_count, ...group }) => ({
                 ...group,

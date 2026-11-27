@@ -5,7 +5,7 @@ const { emitMessage } = require('./chatSocket');
 module.exports = function (pool) {
     const router = express.Router();
 
-    router.get('/:id/messages', requireMember(pool), async (req, res) => {
+    router.get('/:id/messages', requireMember(pool, { openChat: true }), async (req, res) => {
         try {
             const [rows] = await pool.execute(
                 `SELECT m.message_id AS id,
@@ -27,7 +27,7 @@ module.exports = function (pool) {
         }
     });
 
-    router.post('/:id/messages', requireMember(pool), async (req, res) => {
+    router.post('/:id/messages', requireMember(pool, { openChat: true }), async (req, res) => {
         const { content } = req.body;
         if (typeof content !== 'string' || content.trim() === '') {
             return res.status(400).json({ error: 'Message cannot be empty' });
@@ -36,13 +36,24 @@ module.exports = function (pool) {
             return res.status(400).json({ error: 'Message is too long (max 1000 characters)' });
         }
 
+        let conn;
         try {
-            const [result] = await pool.execute(
+            conn = await pool.getConnection();
+            await conn.beginTransaction();
+            const [[group]] = await conn.execute(
+                'SELECT completed_at FROM delivery_groups WHERE delivery_id = ? FOR UPDATE',
+                [req.deliveryId]
+            );
+            if (!group || group.completed_at) {
+                return res.status(410).json({ error: 'This group chat is closed' });
+            }
+
+            const [result] = await conn.execute(
                 'INSERT INTO messages (delivery_id, user_id, content) VALUES (?, ?, ?)',
                 [req.deliveryId, req.userId, content]
             );
 
-            const [rows] = await pool.execute(
+            const [rows] = await conn.execute(
                 `SELECT m.message_id id,
                         m.delivery_id,
                         m.user_id,
@@ -54,11 +65,17 @@ module.exports = function (pool) {
                  WHERE m.message_id = ?`,
                 [result.insertId]
             );
+            await conn.commit();
             emitMessage(req.deliveryId, rows[0]);
             return res.status(201).json(rows[0]);
         } catch (err) {
             console.error(err);
             return res.status(500).json({ error: 'server error' });
+        } finally {
+            if (conn) {
+                await conn.rollback().catch(() => {});
+                conn.release();
+            }
         }
     });
 

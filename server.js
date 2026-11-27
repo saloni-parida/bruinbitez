@@ -174,6 +174,7 @@ app.use('/api/groups', require('./viewGroups')(pool));
 
 // Group chat: get messages for a group
 app.use('/api/groups', require('./getMessages')(pool));
+app.use('/api/groups', require('./completeOrder')(pool));
 
 // Reports: submit a report from a group chat
 app.use('/api/groups', require('./reports')(pool));

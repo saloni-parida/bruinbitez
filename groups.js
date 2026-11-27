@@ -95,15 +95,32 @@ router.delete("/:deliveryId/membership", async (req, res) => {
         return res.status(400).json({ error: "Invalid group" });
     }
 
+    let conn;
     try {
-        await pool.execute(
+        conn = await pool.getConnection();
+        await conn.beginTransaction();
+        const [[group]] = await conn.execute(
+            "SELECT completed_at FROM delivery_groups WHERE delivery_id = ? FOR UPDATE",
+            [deliveryId]
+        );
+        if (group?.completed_at) {
+            return res.status(409).json({ error: "This order is complete" });
+        }
+
+        await conn.execute(
             "DELETE FROM group_members WHERE delivery_id = ? AND user_id = ?",
             [deliveryId, userId]
         );
+        await conn.commit();
         return res.status(204).end();
     } catch (err) {
         console.error(err);
         return res.status(500).json({ error: "Could not leave group" });
+    } finally {
+        if (conn) {
+            await conn.rollback().catch(() => {});
+            conn.release();
+        }
     }
 });
 
