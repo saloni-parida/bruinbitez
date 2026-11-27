@@ -19,7 +19,7 @@ if (!jwtSecret) {
     process.exit(1);
 }
 
-app.use('/api/groups', (req, res, next) => {
+app.use('/api', (req, res, next) => {
     const authorization = req.get('Authorization');
     if (authorization) {
         const match = /^Bearer (\S+)$/i.exec(authorization);
@@ -34,6 +34,38 @@ app.use('/api/groups', (req, res, next) => {
         }
     }
     next();
+});
+
+app.use('/api', async (req, res, next) => {
+    if (!req.userId) return next();    //if they are not a user
+    try {
+        const [rows] = await pool.execute(
+            'SELECT role, status FROM users WHERE user_id = ?', [req.userId]
+        );
+        if (rows.length === 0) return res.status(401).json({ error: 'User not found' });
+
+        req.userRole = rows[0].role;
+        req.userStatus = rows[0].status;
+
+        if (req.path === '/me') 
+            return next();  
+        if (rows[0].status !== 'active') { //dealing with restricted users
+            return res.status(403).json({ error: 'account_restricted', status: rows[0].status });
+        }
+        next();
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'server error' });
+    }
+});
+
+app.get('/api/me', async (req, res) => {
+    if (!req.userId) return res.status(401).json({ error: 'Not logged in' });
+    const [rows] = await pool.execute(
+        'SELECT user_id AS userId, full_name AS name, role, status FROM users WHERE user_id = ?',
+        [req.userId]
+    );
+    res.json(rows[0]);
 });
 
 app.use('/api/groups', groupsRouter);
@@ -143,6 +175,10 @@ app.use('/api/groups', require('./viewGroups')(pool));
 // Group chat: get messages for a group
 app.use('/api/groups', require('./getMessages')(pool));
 
+// Reports: submit a report from a group chat
+app.use('/api/groups', require('./reports')(pool));
+app.use('/api/admin', require('./requireAdmin'), require('./admin')(pool));
+
 //login functionality
 app.post('/login', async (req, res) => {
     const {email, password} = req.body;
@@ -171,7 +207,7 @@ app.post('/login', async (req, res) => {
         const isMatch = await bcrypt.compare(password, user[0].password);
         if (isMatch) {
             const token = jwt.sign({ userId: user[0].user_id }, jwtSecret, { expiresIn: '2h' });
-            return res.status(200).json({ token });
+            return res.status(200).json({ token, role: user[0].role, status: user[0].status });
         } 
         else {
             res.status(401).json('Invalid credentials');

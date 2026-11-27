@@ -6,7 +6,9 @@ CREATE TABLE IF NOT EXISTS users (
     user_id int AUTO_INCREMENT PRIMARY KEY,
     full_name varchar(255) NOT NULL,
     email varchar(255) UNIQUE NOT NULL,
-    password varchar(255) NOT NULL
+    password varchar(255) NOT NULL,
+    role   ENUM('user','admin') NOT NULL DEFAULT 'user',
+    status ENUM('active','under_review','blocked') NOT NULL DEFAULT 'active'  
 );
 
 CREATE TABLE IF NOT EXISTS delivery_groups (
@@ -38,4 +40,21 @@ CREATE TABLE IF NOT EXISTS messages (
   FOREIGN KEY (delivery_id) REFERENCES delivery_groups(delivery_id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
   INDEX idx_messages_group_time (delivery_id, sent_at)
+);
+
+CREATE TABLE IF NOT EXISTS reports (
+  report_id        INT AUTO_INCREMENT PRIMARY KEY,
+  reporter_id      INT NOT NULL,
+  reported_user_id INT NOT NULL,
+  delivery_id      INT NOT NULL,
+  message_id       INT NULL,
+  notes            VARCHAR(1000) NULL,
+  status           ENUM('pending','approved','declined') NOT NULL DEFAULT 'pending',
+  created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  reviewed_at      TIMESTAMP NULL,
+  FOREIGN KEY (reporter_id)      REFERENCES users(user_id),
+  FOREIGN KEY (reported_user_id) REFERENCES users(user_id),
+  FOREIGN KEY (delivery_id)      REFERENCES delivery_groups(delivery_id) ON DELETE CASCADE,
+  FOREIGN KEY (message_id)       REFERENCES messages(message_id) ON DELETE SET NULL,
+  INDEX idx_reports_user_status (reported_user_id, status)
 );
