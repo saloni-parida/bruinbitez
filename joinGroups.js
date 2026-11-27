@@ -23,13 +23,16 @@ module.exports = function (pool) {
             await conn.beginTransaction();
 
             const [groups] = await conn.execute(
-                `SELECT TIMESTAMP(delivery_date, delivery_time) > NOW() AS is_upcoming
+                `SELECT TIMESTAMP(delivery_date, delivery_time) > NOW() AS is_upcoming, completed_at
                  FROM delivery_groups WHERE delivery_id = ? FOR UPDATE`,
                 [deliveryId]
             );
 
             if (groups.length === 0) {
                 return res.status(404).json({ error: 'Group not found' });
+            }
+            if (groups[0].completed_at) {
+                return res.status(409).json({ error: 'This order is complete' });
             }
             if (!groups[0].is_upcoming) {
                 return res.status(400).json({ error: 'This delivery has already passed' });
