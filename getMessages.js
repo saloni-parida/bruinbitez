@@ -1,5 +1,6 @@
 const express = require('express');
 const requireMember = require('./requireMember');
+const { emitMessage } = require('./chatSocket');
 
 module.exports = function (pool) {
     const router = express.Router();
@@ -53,6 +54,7 @@ module.exports = function (pool) {
                  WHERE m.message_id = ?`,
                 [result.insertId]
             );
+            emitMessage(req.deliveryId, rows[0]);
             return res.status(201).json(rows[0]);
         } catch (err) {
             console.error(err);

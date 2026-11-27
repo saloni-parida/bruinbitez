@@ -183,7 +183,7 @@ app.post('/login', async (req, res) => {
 }) 
 
 const server = http.createServer(app);
-initChatSocket(server, pool);
+initChatSocket(server, pool, jwtSecret);
 
 server.listen(3000, () => {
     console.log("Express server listening on port 3000");
