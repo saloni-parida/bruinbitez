@@ -7,6 +7,7 @@ export default function ViewGroups({ token, completedGroupIds }) {
     const [loading, setLoading] = useState(false);
     const [joiningId, setJoiningId] = useState(null);
     const [error, setError] = useState("");
+    const [search, setSearch] = useState("");
 
     const getGroups = useCallback(async () => {
         setLoading(true);
@@ -53,9 +54,19 @@ export default function ViewGroups({ token, completedGroupIds }) {
     }
 
     const availableGroups = groups.filter(group => !completedGroupIds.includes(group.id));
+    const filteredGroups = availableGroups.filter(group => 
+        group.restaurant.toLowerCase().includes(search.trim().toLowerCase())
+    );
 
     return (
         <div>
+            <input
+                type="search"
+                placeholder="Search by restaurant..."
+                aria-label="Search by restaurant"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
             {loading && <p role="status">Loading available groups...</p>}
             {error && <p role="alert" className="error">{error}</p>}
             {!loading && loaded && (
@@ -63,7 +74,11 @@ export default function ViewGroups({ token, completedGroupIds }) {
                     {availableGroups.length === 0 && (
                         <p>No delivery groups are currently available.</p>
                     )}
-                    {availableGroups.map((group) => (
+                    {availableGroups.length > 0 && filteredGroups.length === 0 && (
+                        <p>No matching restaurants found.</p>
+                    )}
+
+                    {filteredGroups.map((group) => (
                         <article key={group.id} className={group.is_full ? "group-card full" : "group-card"}>
                             <GroupDetails group={group} />
                             <div className="group-actions">
