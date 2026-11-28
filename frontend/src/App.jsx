@@ -5,6 +5,7 @@ import CreateGroup from "./CreateGroup";
 import ViewGroups from "./ViewGroups";
 import MyDeliveryGroups from "./MyDeliveryGroups";
 import GroupChat from "./GroupChat";
+import MyImpact from "./MyImpact";
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token'));
@@ -87,6 +88,12 @@ function App() {
               setChatGroup(group);
               setPage('chat');
             }}
+          />
+        </div>
+        <div className="card">
+          <MyImpact
+            token={token}
+            refreshKey={completedGroupIds.length}
           />
         </div>
       </div>

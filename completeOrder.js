@@ -14,6 +14,11 @@ module.exports = function (pool) {
             return res.status(400).json({ error: 'Invalid group' });
         }
 
+        const deliveryFee = Number(req.body?.deliveryFee);
+        if (req.body?.deliveryFee === undefined || req.body?.deliveryFee === '' || !Number.isFinite(deliveryFee) || deliveryFee < 0 || deliveryFee > 9999.99) {
+            return res.status(400).json({ error: 'Enter a valid delivery fee.' });
+        }
+
         let conn;
         try {
             conn = await pool.getConnection();
@@ -38,8 +43,8 @@ module.exports = function (pool) {
 
             if (!member.completed_at) {
                 await conn.execute(
-                    'UPDATE group_members SET completed_at = NOW() WHERE delivery_id = ? AND user_id = ?',
-                    [deliveryId, userId]
+                    'UPDATE group_members SET completed_at = NOW(), delivery_fee = ? WHERE delivery_id = ? AND user_id = ?',
+                    [deliveryFee, deliveryId, userId]
                 );
             }
 

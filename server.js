@@ -180,6 +180,9 @@ app.use('/api/groups', require('./completeOrder')(pool));
 app.use('/api/groups', require('./reports')(pool));
 app.use('/api/admin', require('./requireAdmin'), require('./admin')(pool));
 
+// Savings tracker: shared orders and estimated savings for the logged-in user
+app.use('/api/me', require('./savings')(pool));
+
 //login functionality
 app.post('/login', async (req, res) => {
     const {email, password} = req.body;
