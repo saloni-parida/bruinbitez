@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import GroupDetails from "./GroupDetails";
 
-export default function MyDeliveryGroups({ token, openChat, onOrderCompleted }) {
+export default function MyDeliveryGroups({ token, openChat, onOrderCompleted, refreshKey }) {
     const [groups, setGroups] = useState(null);
     const [loading, setLoading] = useState(false);
     const [leavingId, setLeavingId] = useState(null);
@@ -33,7 +33,7 @@ export default function MyDeliveryGroups({ token, openChat, onOrderCompleted }) 
 
     useEffect(() => {
         loadGroups();
-    }, [loadGroups]);
+    }, [loadGroups, refreshKey]);
 
     async function leaveGroup(deliveryId) {
         setLeavingId(deliveryId);

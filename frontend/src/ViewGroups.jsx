@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import GroupDetails from "./GroupDetails";
 
-export default function ViewGroups({ token, completedGroupIds }) {
+export default function ViewGroups({ token, completedGroupIds, refreshKey }) {
     const [groups, setGroups] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -31,7 +31,7 @@ export default function ViewGroups({ token, completedGroupIds }) {
 
     useEffect(() => {
         getGroups();
-    }, [getGroups]);
+    }, [getGroups, refreshKey]);
 
     async function joinGroup(deliveryId) {
         setJoiningId(deliveryId);
