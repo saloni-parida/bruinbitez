@@ -65,9 +65,9 @@ export default function ViewGroups({ token, completedGroupIds, refreshKey }) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
             />
-            {loading && <p role="status">Loading available groups...</p>}
+            {loading && !loaded && <p role="status">Loading available groups...</p>}
             {error && <p role="alert" className="error">{error}</p>}
-            {!loading && loaded && (
+            {loaded && (
                 <div>
                     {availableGroups.length === 0 && (
                         <p>{search.trim() ? "No matching groups found." : "No delivery groups are currently available."}</p>
