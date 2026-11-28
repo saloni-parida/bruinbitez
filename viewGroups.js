@@ -19,6 +19,7 @@ module.exports = function (pool) {
 
     async function listGroups(req, res, mineOnly = false) {
         try {
+            const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
             const [rows] = await pool.execute(`
                 SELECT g.delivery_id AS id,
                        g.restaurant,
@@ -30,10 +31,11 @@ module.exports = function (pool) {
                 LEFT JOIN group_members m ON m.delivery_id = g.delivery_id
                 WHERE g.completed_at IS NULL
                   AND (? OR TIMESTAMP(g.delivery_date, g.delivery_time) > NOW())
+                  AND (? = '' OR g.restaurant LIKE ? OR g.location LIKE ?)
                 GROUP BY g.delivery_id
                 HAVING (? = FALSE OR viewer_membership_count > 0)
                 ORDER BY g.delivery_date ASC, g.delivery_time ASC
-            `, [req.userId ?? null, mineOnly, mineOnly]);
+            `, [req.userId ?? null, mineOnly, search, `%${search}%`, `%${search}%`, mineOnly]);
 
             const groups = rows.map(({ viewer_membership_count, ...group }) => ({
                 ...group,
