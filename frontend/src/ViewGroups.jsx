@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import GroupDetails from "./GroupDetails";
 
-export default function ViewGroups({ token, completedGroupIds, refreshKey }) {
+export default function ViewGroups({ token, completedGroupIds, refreshKey, onMembershipChanged }) {
     const [groups, setGroups] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -45,7 +45,7 @@ export default function ViewGroups({ token, completedGroupIds, refreshKey }) {
             if (!response.ok) {
                 throw new Error(data.error);
             }
-            await getGroups(); // refresh the member counts
+            onMembershipChanged();
         } catch (err) {
             setError(err.message);
         } finally {

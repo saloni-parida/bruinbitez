@@ -31,7 +31,8 @@ module.exports = function (pool) {
                 WHERE g.completed_at IS NULL
                   AND (? OR TIMESTAMP(g.delivery_date, g.delivery_time) > NOW())
                 GROUP BY g.delivery_id
-                HAVING (? = FALSE OR viewer_membership_count > 0)
+                HAVING member_count > 0
+                   AND (? = FALSE OR viewer_membership_count > 0)   
                 ORDER BY g.delivery_date ASC, g.delivery_time ASC
             `, [req.userId ?? null, mineOnly, mineOnly]);
 

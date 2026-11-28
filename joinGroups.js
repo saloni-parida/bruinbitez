@@ -44,6 +44,11 @@ module.exports = function (pool) {
                  FROM group_members WHERE delivery_id = ?`,
                 [userId, deliveryId]
             );
+            if (counts[0].member_count === 0) {
+                return res.status(404).json({
+                    error: 'This group is no longer available'
+                });
+            }
             if (counts[0].already_joined > 0) {
                 return res.status(409).json({ error: 'You already joined this group' });
             }
