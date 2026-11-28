@@ -13,7 +13,7 @@ export default function ViewGroups({ token, completedGroupIds, refreshKey }) {
         setLoading(true);
         setError("");
         try {
-            const response = await fetch("/api/groups", {
+            const response = await fetch(`/api/groups?q=${encodeURIComponent(search.trim())}`, {
                 headers: { Authorization: `Bearer ${token}` },
             });
             if (!response.ok) {
@@ -27,10 +27,11 @@ export default function ViewGroups({ token, completedGroupIds, refreshKey }) {
         } finally {
             setLoading(false);
         }
-    }, [token]);
+    }, [token, search]);
 
     useEffect(() => {
-        getGroups();
+        const timer = setTimeout(getGroups, 300);
+        return () => clearTimeout(timer);
     }, [getGroups, refreshKey]);
 
     async function joinGroup(deliveryId) {
@@ -54,16 +55,13 @@ export default function ViewGroups({ token, completedGroupIds, refreshKey }) {
     }
 
     const availableGroups = groups.filter(group => !completedGroupIds.includes(group.id));
-    const filteredGroups = availableGroups.filter(group => 
-        group.restaurant.toLowerCase().includes(search.trim().toLowerCase())
-    );
 
     return (
         <div>
             <input
                 type="search"
-                placeholder="Search by restaurant..."
-                aria-label="Search by restaurant"
+                placeholder="Search by restaurant or location..."
+                aria-label="Search by restaurant or location"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
             />
@@ -72,13 +70,10 @@ export default function ViewGroups({ token, completedGroupIds, refreshKey }) {
             {!loading && loaded && (
                 <div>
                     {availableGroups.length === 0 && (
-                        <p>No delivery groups are currently available.</p>
-                    )}
-                    {availableGroups.length > 0 && filteredGroups.length === 0 && (
-                        <p>No matching restaurants found.</p>
+                        <p>{search.trim() ? "No matching groups found." : "No delivery groups are currently available."}</p>
                     )}
 
-                    {filteredGroups.map((group) => (
+                    {availableGroups.map((group) => (
                         <article key={group.id} className={group.is_full ? "group-card full" : "group-card"}>
                             <GroupDetails group={group} />
                             <div className="group-actions">
