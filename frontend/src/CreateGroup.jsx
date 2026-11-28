@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 
 
-export default function CreateGroup({ token }) {
+export default function CreateGroup({ token, onGroupCreated }) {
     const [restaurant, setRestaurant] = useState('');
     const [location, setLocation] = useState('');
     const [date, setDate] = useState('');
@@ -43,6 +43,9 @@ export default function CreateGroup({ token }) {
             setMessage("Group created!");
             // console.log(data.message, data.group);
             form.reset();
+            if (onGroupCreated) {
+                onGroupCreated();
+            }
         } 
         
         catch (err) {

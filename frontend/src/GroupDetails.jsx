@@ -5,7 +5,7 @@ export default function GroupDetails({ group }) {
             {group.is_full && <p className="full-badge">Full</p>}
             <p>
                 {group.location} · {new Date(group.delivery_time).toLocaleString([], {
-                    month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+                    year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
                 })} · {group.member_count}/6 members
             </p>
         </>
