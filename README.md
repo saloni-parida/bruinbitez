@@ -26,7 +26,7 @@ brew services start mysql@8.4
 
 ## Create database
 ```bash
-mysql -u root -p < schema.sql
+mysql -u root -p < db/schema.sql
 ```
 
 ## Start backend

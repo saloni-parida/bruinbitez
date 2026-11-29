@@ -1,6 +1,6 @@
 const express = require('express');
-const requireMember = require('./requireMember');
-const { emitMessage } = require('./chatSocket');
+const requireMember = require('../middleware/requireMember');
+const { emitMessage } = require('../socket/chatSocket');
 
 module.exports = function (pool) {
     const router = express.Router();
