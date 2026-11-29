@@ -107,7 +107,14 @@ export default function MyDeliveryGroups({ token, openChat, onOrderCompleted, re
                     <GroupDetails group={group} />
                     <div className="group-actions">
                         <button onClick={() => openChat(group)} disabled={busy}>Chat</button>
-                        <button onClick={() => { setFeeGroupId(group.id); setFeeInput(""); }} disabled={busy || Boolean(confirmations[group.id]) || feeGroupId === group.id}>
+                        <button onClick={() => {
+                            if (group.is_creator) {
+                                setFeeGroupId(group.id);
+                                setFeeInput("");
+                            } else {
+                                completeOrder(group.id);
+                            }
+                        }} disabled={busy || Boolean(confirmations[group.id]) || feeGroupId === group.id}>
                             {completingId === group.id ? "Confirming..." : "Mark Order Complete"}
                         </button>
                         <button onClick={() => leaveGroup(group.id)} disabled={busy}>

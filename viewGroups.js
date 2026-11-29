@@ -24,6 +24,7 @@ module.exports = function (pool) {
                        g.restaurant,
                        g.location,
                        DATE_FORMAT(TIMESTAMP(g.delivery_date, g.delivery_time), '%Y-%m-%dT%H:%i:%s') AS delivery_time,
+                       g.creator_id = ? AS is_creator,
                        COUNT(m.user_id) AS member_count,
                        COUNT(CASE WHEN m.user_id = ? THEN 1 END) AS viewer_membership_count
                 FROM delivery_groups g
@@ -33,10 +34,11 @@ module.exports = function (pool) {
                 GROUP BY g.delivery_id
                 HAVING (? = FALSE OR viewer_membership_count > 0)
                 ORDER BY g.delivery_date ASC, g.delivery_time ASC
-            `, [req.userId ?? null, mineOnly, mineOnly]);
+            `, [req.userId ?? null, req.userId ?? null, mineOnly, mineOnly]);
 
             const groups = rows.map(({ viewer_membership_count, ...group }) => ({
                 ...group,
+                is_creator: Boolean(group.is_creator),
                 is_member: viewer_membership_count > 0,
                 is_full: group.member_count >= MAX_MEMBERS
             }));
