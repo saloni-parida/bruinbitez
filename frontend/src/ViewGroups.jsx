@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import GroupDetails from "./GroupDetails";
 
-export default function ViewGroups({ token, completedGroupIds }) {
+export default function ViewGroups({ token, completedGroupIds, refreshKey }) {
     const [groups, setGroups] = useState([]);
     const [loaded, setLoaded] = useState(false);
     const [loading, setLoading] = useState(false);
     const [joiningId, setJoiningId] = useState(null);
     const [error, setError] = useState("");
+    const [search, setSearch] = useState("");
 
     const getGroups = useCallback(async () => {
         setLoading(true);
         setError("");
         try {
-            const response = await fetch("/api/groups", {
+            const response = await fetch(`/api/groups?q=${encodeURIComponent(search.trim())}`, {
                 headers: { Authorization: `Bearer ${token}` },
             });
             if (!response.ok) {
@@ -26,11 +27,12 @@ export default function ViewGroups({ token, completedGroupIds }) {
         } finally {
             setLoading(false);
         }
-    }, [token]);
+    }, [token, search]);
 
     useEffect(() => {
-        getGroups();
-    }, [getGroups]);
+        const timer = setTimeout(getGroups, 300);
+        return () => clearTimeout(timer);
+    }, [getGroups, refreshKey]);
 
     async function joinGroup(deliveryId) {
         setJoiningId(deliveryId);
@@ -56,13 +58,21 @@ export default function ViewGroups({ token, completedGroupIds }) {
 
     return (
         <div>
-            {loading && <p role="status">Loading available groups...</p>}
+            <input
+                type="search"
+                placeholder="Search by restaurant or location..."
+                aria-label="Search by restaurant or location"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
+            {loading && !loaded && <p role="status">Loading available groups...</p>}
             {error && <p role="alert" className="error">{error}</p>}
-            {!loading && loaded && (
+            {loaded && (
                 <div>
                     {availableGroups.length === 0 && (
-                        <p>No delivery groups are currently available.</p>
+                        <p>{search.trim() ? "No matching groups found." : "No delivery groups are currently available."}</p>
                     )}
+
                     {availableGroups.map((group) => (
                         <article key={group.id} className={group.is_full ? "group-card full" : "group-card"}>
                             <GroupDetails group={group} />
