@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS delivery_groups (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   completed_at TIMESTAMP NULL DEFAULT NULL,
   FOREIGN KEY (creator_id) REFERENCES users(user_id),
-  delivery_fee DECIMAL(6,2) NULL DEFAULT NULL,
+  delivery_fee DECIMAL(6,2) NULL DEFAULT NULL
 );
 
 CREATE TABLE IF NOT EXISTS group_members (

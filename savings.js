@@ -12,7 +12,7 @@ module.exports = function (pool) {
         try {
             const [[summary]] = await pool.execute(`
                 SELECT COUNT(*) AS shared_orders,
-                       COALESCE(SUM(m.delivery_fee - m.delivery_fee / sizes.member_count), 0) AS estimated_savings
+                       COALESCE(SUM(g.delivery_fee - g.delivery_fee / sizes.member_count), 0) AS estimated_savings
                 FROM group_members m
                 JOIN delivery_groups g ON g.delivery_id = m.delivery_id
                 JOIN (
