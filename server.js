@@ -183,10 +183,6 @@ app.use('/api/admin', require('./middleware/requireAdmin'), require('./routes/ad
 // Savings tracker: shared orders and estimated savings for the logged-in user
 app.use('/api/me', require('./routes/savings')(pool));
 
-// Admin: view all groups and review reports
-const requireAdmin = require('./requireAdmin');
-app.use('/api/admin', requireAdmin, require('./admin')(pool));
-
 //login functionality
 app.post('/login', async (req, res) => {
     const {email, password} = req.body;

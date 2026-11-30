@@ -1,6 +1,7 @@
 const express = require('express');
 const requireMember = require('../middleware/requireMember');
 const { updateStatusFromReports } = require('../services/reportStatus');
+const { restrictUser } = require('../socket/chatSocket');
 
 module.exports = function (pool) {
     const router = express.Router();
@@ -91,9 +92,12 @@ module.exports = function (pool) {
                 [reporterId, reportedUserId, deliveryId, messageId, notes]
             );
 
-            await updateStatusFromReports(conn, reportedUserId);
+                        const newStatus = await updateStatusFromReports(conn, reportedUserId);
 
             await conn.commit();
+            if (newStatus === 'under_review') {
+                restrictUser(reportedUserId, newStatus);
+            }
             return res.status(201).json({ message: 'Report submitted', reportId: result.insertId });
         } catch (err) {
             await conn.rollback();

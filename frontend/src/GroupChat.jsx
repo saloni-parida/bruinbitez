@@ -81,13 +81,11 @@ function GroupChat({ groupId, userId, token, onBack, onRestricted, onLoggedOut }
       });
     });
 
-    socket.on("join_error", (message) => {
-      setError(message);
-    });
+    socket.on("account_restricted", () => { onRestricted(); });
 
-    socket.on("connect_error", () => {
-      setError("Could not connect to chat server.");
-    });
+    socket.on("join_error", (message) => { setError(message); });
+
+    socket.on("connect_error", () => { setError("Could not connect to chat server."); });
     
     return () => socket.disconnect();  
   }, [groupId, token]);
@@ -123,7 +121,18 @@ function GroupChat({ groupId, userId, token, onBack, onRestricted, onLoggedOut }
       });
 
       if (!response.ok) {
+        if (response.status === 401) {        // login expired
+          onLoggedOut();
+          return;
+        }
+
         const data = await response.json();
+
+        if (response.status === 403 && data.error === "account_restricted") {
+          onRestricted();                      // App shows the under-review / blocked card
+          return;
+        }
+
         throw new Error(data.error || "Failed to send message.");
       }
 
