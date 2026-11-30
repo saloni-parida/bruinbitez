@@ -1,3 +1,4 @@
+import { io } from "socket.io-client";
 import { useState, useEffect, useRef } from "react";
 import ReportModal from "./ReportModal";
 import "./GroupChat.css";
@@ -12,9 +13,8 @@ function GroupChat({ groupId, userId, token, onBack, onRestricted, onLoggedOut }
 
   const messagesEndRef = useRef(null);
 
-  const apiUrl =
-    `http://localhost:3000/api/groups/${groupId}/messages`;
 
+  const apiUrl = `/api/groups/${groupId}/messages`;
 
     async function fetchMessages() {
     try {
@@ -39,7 +39,15 @@ function GroupChat({ groupId, userId, token, onBack, onRestricted, onLoggedOut }
         throw new Error(data.error || "Failed to load messages.");
       }
 
-      setMessages(data);
+      setMessages((prev) => {
+        const newMessages = prev.filter(
+          (msg) => !data.some((m) => m.id === msg.id)
+        );
+        return [...data, ...newMessages];
+      });
+
+
+
       setError("");
     } catch (err) {
       setError(err.message);
@@ -55,19 +63,43 @@ function GroupChat({ groupId, userId, token, onBack, onRestricted, onLoggedOut }
 
     fetchMessages();
 
-    const interval = setInterval(fetchMessages, 3000);
+    const socket = io("http://localhost:3000", {
+      auth: { token }
+    });
 
-    return () => clearInterval(interval);
+    socket.on("connect", () => {
+      socket.emit("join_group", groupId);
+      fetchMessages();
+    });
+
+    socket.on("new_message", (newMessage) => {
+      setMessages((prev) => {
+        if (prev.some((msg) => msg.id === newMessage.id)) {
+            return prev;
+        }
+        return [...prev, newMessage];
+      });
+    });
+
+    socket.on("join_error", (message) => {
+      setError(message);
+    });
+
+    socket.on("connect_error", () => {
+      setError("Could not connect to chat server.");
+    });
+    
+    return () => socket.disconnect();  
   }, [groupId, token]);
 
-  // Scroll to the latest message
+  //Scroll to the latest message
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
       behavior: "smooth"
     });
   }, [messages.length, groupId]);
 
-  // Send a new message
+  //Send a new message
   async function sendMessage(e) {
     e.preventDefault();
 
@@ -95,8 +127,18 @@ function GroupChat({ groupId, userId, token, onBack, onRestricted, onLoggedOut }
         throw new Error(data.error || "Failed to send message.");
       }
 
+
+      const newMessage = await response.json();
+
+      setMessages((prev) => {
+        if (prev.some((msg) => msg.id === newMessage.id)) {
+          return prev;
+        }
+        return [...prev, newMessage];
+      });
+
       setMessage("");
-      await fetchMessages();
+
     } catch (err) {
       setError(err.message);
     } finally {
@@ -104,7 +146,7 @@ function GroupChat({ groupId, userId, token, onBack, onRestricted, onLoggedOut }
     }
   }
 
-  // Format the message time
+  //Format the message time
   function formatTime(time) {
     return new Date(time).toLocaleTimeString([], {
       hour: "2-digit",

@@ -1,17 +1,19 @@
 const { Server } = require('socket.io');
+const jwt = require('jsonwebtoken');
 
 let io;
 
-function initChatSocket(server, pool) {
+function initChatSocket(server, pool, jwtSecret) {
     io = new Server(server, {
         cors: { origin: 'http://localhost:5173' },
         maxHttpBufferSize: 1000
     });
 
     io.on('connection', (socket) => {
-        // TODO: replace with the logged-in user once login sessions are merged
-        const userId = Number(socket.handshake.auth.userId);
-        if (!Number.isInteger(userId) || userId <= 0) {
+        let userId;
+        try {
+            userId = jwt.verify(socket.handshake.auth.token, jwtSecret).userId;
+        } catch {
             socket.disconnect();
             return;
         }
@@ -26,11 +28,13 @@ function initChatSocket(server, pool) {
 
             try {
                 const [rows] = await pool.execute(
-                    'SELECT 1 FROM group_members WHERE delivery_id = ? AND user_id = ?',
+                    `SELECT 1 FROM group_members m
+                     JOIN delivery_groups g ON g.delivery_id = m.delivery_id
+                     WHERE m.delivery_id = ? AND m.user_id = ? AND g.completed_at IS NULL`,
                     [deliveryId, userId]
                 );
                 if (rows.length === 0) {
-                    socket.emit('join_error', 'You are not a member of this group');
+                    socket.emit('join_error', 'This group chat is unavailable');
                     return;
                 }
                 socket.join(`group-${deliveryId}`);

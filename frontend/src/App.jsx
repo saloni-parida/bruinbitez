@@ -8,14 +8,16 @@ import GroupChat from "./GroupChat";
 import BlockedCard from "./BlockedCard";
 import UnderReviewCard from "./UnderReviewCard";
 import AdminDashboard from "./AdminDashboard";
+import MyImpact from "./MyImpact";
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [page, setPage] = useState(token ? 'groups' : 'signup');
   const [notice, setNotice] = useState('');
+  const [completedGroupIds, setCompletedGroupIds] = useState([]);
   const [chatGroup, setChatGroup] = useState(null);
   const [user, setUser] = useState(null);
-  // const userId = token ? JSON.parse(atob(token.split('.')[1])).userId : null;
+  const [refreshKey, setRefreshKey] = useState(0);
 
   async function loadUser() {
     try {
@@ -46,7 +48,21 @@ function App() {
     setPage('login');
   }
 
-  //not logged in yet - signup / login
+  // auto-logout when the token expires
+  useEffect(() => {
+    if (!token) return;
+    let exp;
+    try {
+      ({ exp } = JSON.parse(atob(token.split('.')[1])));
+    } catch {
+      logout();               // malformed token
+      return;
+    }
+    const timer = setTimeout(logout, exp * 1000 - Date.now());
+    return () => clearTimeout(timer);
+  }, [token]);
+
+  // not logged in yet - signup / login
   if (!token) {
     if (page === 'signup') {
       return (
@@ -80,7 +96,7 @@ function App() {
     return <div className="page"><p>Loading...</p></div>;
   }
 
-  //restricted accounts
+  // restricted accounts
   if (user.status === 'blocked') {
     return <BlockedCard name={user.name} onLogout={logout} />;
   }
@@ -115,20 +131,34 @@ function App() {
       </div>
       <div className="card">
         <h2>Create a Group</h2>
-        <CreateGroup token={token} />
+        <CreateGroup 
+          token={token} 
+          onGroupCreated={() => setRefreshKey(prev => prev + 1)}
+        />
       </div>
+      <details className="card" open>
+        <summary><h2 style={{ display: "inline" }}>Available Groups</h2></summary>
+        <ViewGroups 
+          token={token} 
+          completedGroupIds={completedGroupIds} 
+          refreshKey={refreshKey}
+        />
+      </details>
       <div className="card">
-        <h2>Available Groups</h2>
-        <ViewGroups token={token} />
-      </div>
-      <div className="card">
-        <h2>My Groups</h2>
         <MyDeliveryGroups
           token={token}
+          refreshKey={refreshKey}
+          onOrderCompleted={(id) => setCompletedGroupIds(ids => [...ids, id])}
           openChat={(group) => {
             setChatGroup(group);
             setPage('chat');
           }}
+        />
+      </div>
+      <div className="card">
+        <MyImpact
+          token={token}
+          refreshKey={completedGroupIds.length}
         />
       </div>
     </div>

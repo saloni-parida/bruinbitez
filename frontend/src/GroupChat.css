@@ -1,10 +1,11 @@
+
 .group-chat {
-  max-width: 650px;
-  margin: 30px auto;
+  max-width: 640px;
+  margin: 0 auto;
   padding: 20px;
-  background-color: white;
-  border: 1px solid #ddd;
-  border-radius: 12px;
+  background: var(--card);
+  border-radius: 24px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
 }
 
 .chat-header {
@@ -15,14 +16,15 @@
 }
 
 .chat-header h2 {
-  color: #2774ae;
+  color: var(--green-dark);
   margin: 0;
 }
 
 .chat-back-button {
-  background: none;
+  background: var(--green-light);
+  color: var(--green-dark);
   border: none;
-  color: #2774ae;
+  border-radius: 999px;
   cursor: pointer;
   font-size: 15px;
 }
@@ -32,9 +34,9 @@
   flex-direction: column;
   height: 400px;
   overflow-y: auto;
-  background-color: #f5f7fa;
+  background-color: var(--bg);
   padding: 15px;
-  border-radius: 8px;
+  border-radius: 16px;
   gap: 15px;
 }
 
@@ -69,13 +71,13 @@
 }
 
 .own-message .message-bubble {
-  background-color: #2774ae;
-  color: white;
+  background-color: var(--green);
+  color: var(--dark);
 }
 
 .other-message .message-bubble {
-  background-color: #e4e7eb;
-  color: #222;
+  background-color: var(--green-light);
+  color: var(--green-dark);
 }
 
 .message-time {
@@ -94,17 +96,18 @@
   flex: 1;
   min-width: 0;
   padding: 12px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #f7faf7;
+  font-size: 15px;
 }
 
 .chat-input button {
-  background-color: #2774ae;
-  color: white;
+  background-color: var(--green);
+  color: var(--dark);
   border: none;
   padding: 12px 20px;
-  border-radius: 8px;
+  border-radius: 999px;
   cursor: pointer;
 }
 

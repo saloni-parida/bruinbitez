@@ -115,8 +115,20 @@ button:disabled {
   margin-top: 12px;
 }
 
+.group-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+
 .group-card p {
   color: #9ef09e;
+}
+
+.group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .group-card.full { 

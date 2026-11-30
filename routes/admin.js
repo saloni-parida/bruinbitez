@@ -1,5 +1,5 @@
 const express = require('express');
-const { updateStatusFromReports } = require('./reportStatus');
+const { updateStatusFromReports } = require('../services/reportStatus');
 
 const REPORT_STATUSES = ['pending', 'approved', 'declined'];
 
