@@ -9,14 +9,34 @@ function initChatSocket(server, pool, jwtSecret) {
         maxHttpBufferSize: 1000
     });
 
-    io.on('connection', (socket) => {
+    // Runs before every connection is accepted 
+    io.use(async (socket, next) => {
         let userId;
         try {
             userId = jwt.verify(socket.handshake.auth.token, jwtSecret).userId;
         } catch {
-            socket.disconnect();
-            return;
+            return next(new Error('unauthorized'));
         }
+
+        try {
+            const [[user]] = await pool.execute(
+                'SELECT status FROM users WHERE user_id = ?', [userId]
+            );
+            if (!user || user.status !== 'active') {
+                return next(new Error('account_restricted'));
+            }
+        } catch (err) {
+            console.error(err);
+            return next(new Error('server error'));
+        }
+
+        socket.data.userId = userId;
+        next();
+    });
+
+    io.on('connection', (socket) => {
+        const userId = socket.data.userId;
+        socket.join(`user-${userId}`);
 
         socket.on('join_group', async (deliveryId) => {
             
@@ -52,4 +72,10 @@ function emitMessage(deliveryId, msg) {
     io.to(`group-${deliveryId}`).emit('new_message', msg);
 }
 
-module.exports = {initChatSocket, emitMessage};
+function restrictUser(userId, status) {
+    if (!io) return;
+    io.to(`user-${userId}`).emit('account_restricted', { status });
+    io.in(`user-${userId}`).disconnectSockets(true);
+}
+
+module.exports = { initChatSocket, emitMessage, restrictUser };
