@@ -11,6 +11,7 @@ export default defineConfig({
       '/signup': apiUrl,
       '/login': apiUrl,
       '/api': apiUrl,
+      '/socket.io': { target: apiUrl, ws: true },
     },
   },
 })

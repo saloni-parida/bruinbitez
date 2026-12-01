@@ -61,7 +61,7 @@ npm --prefix frontend ci
 npx playwright install chromium
 ```
 
-Run both tests with:
+Run the tests with:
 
 ```bash
 npm run test:e2e
@@ -70,5 +70,6 @@ npm run test:e2e
 The command initializes a temporary MySQL database from `db/schema.sql`, runs
 the Express API on port 3301 and the Vite frontend on port 4173, and cleans up
 afterward. Keep those two ports free. The tests create their own accounts and
-delivery groups. They cover creating and searching for a group, and hiding an
-empty group while rejecting a join from a stale browser tab.
+delivery groups. They cover creating and searching for a group, hiding an
+empty group and rejecting a join from a stale tab, and receiving a live chat
+message in a second browser session.

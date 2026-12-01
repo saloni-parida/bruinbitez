@@ -79,3 +79,24 @@ test('an empty group disappears and a second student cannot join it from a stale
     await expect(otherPage.getByText('No matching groups found.')).toBeVisible();
     await otherPage.close();
 });
+
+test('a group member receives a chat message without refreshing', async ({ page, browser, baseURL }) => {
+    await signUpAndLogIn(page);
+    const restaurant = `Chat Cafe ${randomUUID()}`;
+    await createGroup(page, restaurant);
+    await page.getByRole('button', { name: 'Chat', exact: true }).click();
+    await expect(page.getByText('No messages yet. Start the conversation!')).toBeVisible();
+
+    const otherPage = await browser.newPage({ baseURL });
+    await signUpAndLogIn(otherPage);
+    await groupCard(availableGroups(otherPage), restaurant)
+        .getByRole('button', { name: 'Join group' }).click();
+    await otherPage.getByRole('button', { name: 'Chat', exact: true }).click();
+
+    const message = 'Meet at Sproul Hall at six!';
+    await otherPage.getByPlaceholder('Type a message...').fill(message);
+    await otherPage.getByRole('button', { name: 'Send', exact: true }).click();
+
+    await expect(page.getByText(message, { exact: true })).toBeVisible();
+    await otherPage.close();
+});

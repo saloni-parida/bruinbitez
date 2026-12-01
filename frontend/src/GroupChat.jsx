@@ -63,7 +63,7 @@ function GroupChat({ groupId, userId, token, onBack, onRestricted, onLoggedOut }
 
     fetchMessages();
 
-    const socket = io("http://localhost:3000", {
+    const socket = io({
       auth: { token }
     });
 
