@@ -5,7 +5,9 @@ async function updateStatusFromReports(conn, userId) {
     const [[user]] = await conn.execute(
         'SELECT status FROM users WHERE user_id = ?', [userId]
     );
-    if (!user || user.status === 'blocked') return;   // ensure the user is not blocked
+    if (!user) 
+        return null;
+    if (user.status === 'blocked') return 'blocked';   // never undo a block
 
     //ensuring a person can make a report only once per person
     const [[{ n }]] = await conn.execute(
@@ -19,6 +21,7 @@ async function updateStatusFromReports(conn, userId) {
     if (newStatus !== user.status) {
         await conn.execute('UPDATE users SET status = ? WHERE user_id = ?', [newStatus, userId]);
     }
+    return newStatus;
 }
 
 module.exports = { updateStatusFromReports, SUSPEND_THRESHOLD };

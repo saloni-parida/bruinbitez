@@ -170,3 +170,119 @@ button:disabled {
 .success {
   color: #2e7d32;
 }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;                         /* top/right/bottom/left: 0, covers the whole screen */
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+
+.modal {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  width: 100%;
+  max-width: 440px;
+  max-height: 85vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal h3 { margin: 0; }
+
+.report-message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.report-option,
+.report-option:hover {
+  background: white;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: left;
+  font-weight: 400;
+}
+
+.report-option:hover { border-color: var(--muted); }
+
+.report-option.selected {
+  border: 2px solid crimson;
+  background: #fff0f2;
+}
+
+.modal textarea {
+  min-height: 80px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.modal-secondary,
+.modal-secondary:hover {
+  background: var(--border);
+  color: var(--text);
+}
+
+.modal-danger { background: crimson; color: white; }
+.modal-danger:hover { background: #b0102e; }
+
+.admin-report-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-meta {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 4px 0;
+}
+
+.admin-empty {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.reported-message {
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-left: 4px solid crimson;
+  background: #fff0f2;
+  border-radius: 6px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.status-badge.under_review { background: #fff3c4; }
+.status-badge.active       { background: var(--green-light); }
+
+.admin-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}

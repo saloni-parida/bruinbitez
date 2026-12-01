@@ -1,5 +1,5 @@
 const express = require("express");
-const pool = require("./db");
+const pool = require("../db/db");
 
 const router = express.Router();
 
@@ -100,11 +100,15 @@ router.delete("/:deliveryId/membership", async (req, res) => {
         conn = await pool.getConnection();
         await conn.beginTransaction();
         const [[group]] = await conn.execute(
-            "SELECT completed_at FROM delivery_groups WHERE delivery_id = ? FOR UPDATE",
+            "SELECT completed_at, TIMESTAMP(delivery_date, delivery_time) <= NOW() AS order_time_passed FROM delivery_groups WHERE delivery_id = ? FOR UPDATE",
             [deliveryId]
         );
         if (group?.completed_at) {
             return res.status(409).json({ error: "This order is complete" });
+        }
+
+        if (group?.order_time_passed) {
+            return res.status(409).json({ error: "You can't leave this group after its order time has passed." });
         }
 
         await conn.execute(

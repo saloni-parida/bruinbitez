@@ -1,5 +1,6 @@
 const express = require('express');
-const { updateStatusFromReports } = require('./reportStatus');
+const { updateStatusFromReports } = require('../services/reportStatus');
+const { restrictUser } = require('../socket/chatSocket');
 
 const REPORT_STATUSES = ['pending', 'approved', 'declined'];
 
@@ -117,6 +118,9 @@ module.exports = function (pool) {
             }
 
             await conn.commit();
+            if (decision === 'approved') {
+                restrictUser(report.reported_user_id, 'blocked');
+            }
             return res.json({ message: `Report ${decision}` });
         } catch (err) {
             await conn.rollback();

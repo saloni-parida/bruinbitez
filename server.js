@@ -2,12 +2,12 @@ const express = require('express');
 const bcrypt = require('bcrypt');
 const cors = require('cors');
 const jwt = require('jsonwebtoken');
-const pool = require("./db");
+const pool = require("./db/db");
 const http = require('http');
-const {initChatSocket} = require('./chatSocket');
+const {initChatSocket} = require('./socket/chatSocket');
 
 //added new
-const groupsRouter = require('./groups');
+const groupsRouter = require('./routes/groups');
 
 
 const app = express();
@@ -69,7 +69,7 @@ app.get('/api/me', async (req, res) => {
 });
 
 app.use('/api/groups', groupsRouter);
-app.use('/api/groups', require('./joinGroups')(pool));
+app.use('/api/groups', require('./routes/joinGroups')(pool));
 
 
 
@@ -170,15 +170,18 @@ app.post('/signup', async (req, res) => {
 });
 
 // Story 4: view available delivery groups
-app.use('/api/groups', require('./viewGroups')(pool));
+app.use('/api/groups', require('./routes/viewGroups')(pool));
 
 // Group chat: get messages for a group
-app.use('/api/groups', require('./getMessages')(pool));
-app.use('/api/groups', require('./completeOrder')(pool));
+app.use('/api/groups', require('./routes/messages')(pool));
+app.use('/api/groups', require('./routes/completeOrder')(pool));
 
 // Reports: submit a report from a group chat
-app.use('/api/groups', require('./reports')(pool));
-app.use('/api/admin', require('./requireAdmin'), require('./admin')(pool));
+app.use('/api/groups', require('./routes/reports')(pool));
+app.use('/api/admin', require('./middleware/requireAdmin'), require('./routes/admin')(pool));
+
+// Savings tracker: shared orders and estimated savings for the logged-in user
+app.use('/api/me', require('./routes/savings')(pool));
 
 //login functionality
 app.post('/login', async (req, res) => {

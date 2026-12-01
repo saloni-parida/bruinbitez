@@ -26,12 +26,12 @@ brew services start mysql@8.4
 
 ## Create database
 ```bash
-mysql -u root -p < schema.sql
+mysql -u root -p < db/schema.sql
 ```
 
 ## Start backend
 ```bash
-node server.js
+npm start
 ```
 
 ## Start frontend (separate terminal)
@@ -40,3 +40,8 @@ cd frontend
 npm ci
 npm run dev
 ```
+## Admin account 
+each person has to:
+1. Sign up in the app as **admin@ucla.edu**, with any password
+2. Run:  `mysql -u root < db/seed_admin.sql`
+3. Log out and back in. Logging in again shows the admin dashboard

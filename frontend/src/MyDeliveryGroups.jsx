@@ -9,6 +9,8 @@ export default function MyDeliveryGroups({ token, openChat, onOrderCompleted, re
     const [confirmations, setConfirmations] = useState({});
     const [notice, setNotice] = useState("");
     const [error, setError] = useState("");
+    const [feeGroupId, setFeeGroupId] = useState(null);
+    const [feeInput, setFeeInput] = useState("");
 
     const loadGroups = useCallback(async () => {
         setLoading(true);
@@ -64,12 +66,19 @@ export default function MyDeliveryGroups({ token, openChat, onOrderCompleted, re
         try {
             const response = await fetch(`/api/groups/${deliveryId}/complete`, {
                 method: "POST",
-                headers: { Authorization: `Bearer ${token}` },
+                headers: { 
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ deliveryFee: feeInput }),
             });
             const data = await response.json().catch(() => null);
             if (!response.ok || typeof data?.completed !== "boolean") {
                 throw new Error(data?.error || "Could not confirm order completion.");
             }
+
+            setFeeGroupId(null);
+            setFeeInput("");
 
             if (data.completed) {
                 setGroups(current => current.filter(group => group.id !== deliveryId));
@@ -99,13 +108,39 @@ export default function MyDeliveryGroups({ token, openChat, onOrderCompleted, re
                     <GroupDetails group={group} />
                     <div className="group-actions">
                         <button onClick={() => openChat(group)} disabled={busy}>Chat</button>
-                        <button onClick={() => completeOrder(group.id)} disabled={busy || Boolean(confirmations[group.id])}>
+                        <button onClick={() => {
+                            if (group.is_creator) {
+                                setFeeGroupId(group.id);
+                                setFeeInput("");
+                            } else {
+                                completeOrder(group.id);
+                            }
+                        }} disabled={busy || Boolean(confirmations[group.id]) || feeGroupId === group.id}>
                             {completingId === group.id ? "Confirming..." : "Mark Order Complete"}
                         </button>
                         <button onClick={() => leaveGroup(group.id)} disabled={busy}>
                             {leavingId === group.id ? "Leaving..." : "Leave Group"}
                         </button>
                     </div>
+                    {feeGroupId === group.id && (
+                        <form onSubmit={(e) => { e.preventDefault(); completeOrder(group.id); }}>
+                            <label htmlFor={`fee-${group.id}`}>Delivery fee ($)</label>
+                            <input
+                                id={`fee-${group.id}`}
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                placeholder="e.g. 5.99"
+                                value={feeInput}
+                                onChange={(e) => setFeeInput(e.target.value)}
+                                required
+                            />
+                            <div className="group-actions">
+                                <button type="submit" disabled={busy}>Confirm</button>
+                                <button type="button" onClick={() => setFeeGroupId(null)} disabled={busy}>Cancel</button>
+                            </div>
+                        </form>
+                    )}
                     {confirmations[group.id] && <p role="status">Completion confirmed. Waiting for other members.</p>}
                 </article>
             ))}
