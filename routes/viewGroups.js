@@ -34,7 +34,8 @@ module.exports = function (pool) {
                   AND (? OR TIMESTAMP(g.delivery_date, g.delivery_time) > NOW())
                   AND (? = '' OR g.restaurant LIKE ? OR g.location LIKE ?)
                 GROUP BY g.delivery_id
-                HAVING (? = FALSE OR viewer_membership_count > 0)
+                HAVING member_count > 0
+                   AND (? = FALSE OR viewer_membership_count > 0)
                 ORDER BY g.delivery_date ASC, g.delivery_time ASC
                 `, [req.userId ?? null, req.userId ?? null, mineOnly, search, `%${search}%`, `%${search}%`, mineOnly]);
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import GroupDetails from "./GroupDetails";
 
-export default function MyDeliveryGroups({ token, openChat, onOrderCompleted, refreshKey }) {
+export default function MyDeliveryGroups({ token, openChat, onOrderCompleted, refreshKey, onMembershipChanged }) {
     const [groups, setGroups] = useState(null);
     const [loading, setLoading] = useState(false);
     const [leavingId, setLeavingId] = useState(null);
@@ -51,6 +51,7 @@ export default function MyDeliveryGroups({ token, openChat, onOrderCompleted, re
             }
             setGroups(currentGroups => currentGroups.filter(group => group.id !== deliveryId));
             setConfirmations(current => ({ ...current, [deliveryId]: null }));
+            onMembershipChanged();
         } catch (err) {
             setError(err.message);
         } finally {

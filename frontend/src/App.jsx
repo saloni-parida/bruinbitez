@@ -142,12 +142,14 @@ function App() {
           token={token} 
           completedGroupIds={completedGroupIds} 
           refreshKey={refreshKey}
+          onMembershipChanged={() => setRefreshKey(prev => prev + 1)}
         />
       </details>
       <div className="card">
         <MyDeliveryGroups
           token={token}
           refreshKey={refreshKey}
+          onMembershipChanged={() => setRefreshKey(prev => prev + 1)}
           onOrderCompleted={(id) => setCompletedGroupIds(ids => [...ids, id])}
           openChat={(group) => {
             setChatGroup(group);
