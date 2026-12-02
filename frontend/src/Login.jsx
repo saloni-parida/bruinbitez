@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./Signup.css";
 
-export default function Login({ goToGroups, goToSignup }) {
+export default function Login({ goToGroups, goToSignup, notice }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -36,6 +36,7 @@ export default function Login({ goToGroups, goToSignup }) {
   return (
     <form className="auth" onSubmit={handleSubmit}>
       <h1>Log In</h1>
+      {notice && <p className="msg success">{notice}</p>}
 
       <label htmlFor="email">Email</label>
       <input type="email" id="email" value={email} onChange={e => setEmail(e.target.value)} />

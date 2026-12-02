@@ -82,7 +82,7 @@ function App() {
     }
     return (
       <div>
-        <Login goToSignup={() => setPage('signup')} goToGroups={(token) => {
+        <Login notice={notice} goToSignup={() => setPage('signup')} goToGroups={(token) => {
             localStorage.setItem('token', token);
             setToken(token);
             setPage('groups');

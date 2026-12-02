@@ -125,30 +125,21 @@ app.post('/signup', async (req, res) => {
 
     //validate email (ucla only)
     const emailRegex = /^[a-zA-Z0-9.-]+@(g\.)?ucla\.edu$/;
-    if (emailRegex.test(email)) {
-        console.log("email correct");
-    }
-    else {
+    if (!emailRegex.test(email)) {
         res.status(400).json("Enter a valid UCLA email address.");
         return;
     }
 
     //validate name
     const nameRegex = /^[a-zA-Z]+\s[a-zA-Z]+$/;
-    if (nameRegex.test(name)) {
-        console.log("name correct");
-    }
-    else {
+    if (!nameRegex.test(name)) {
         res.status(400).json("Enter your first and last name (letters only).");
         return;
     }
 
     //validate pass
     const passRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@.#$!%*?&])[A-Za-z\d@.#$!%*?&]{8,15}$/;
-    if (passRegex.test(password)) {
-        console.log("pass correct");
-    }
-    else {
+    if (!passRegex.test(password)) {
         res.status(400).json("Password doesn't meet the requirements.");
         return;
     }
@@ -196,10 +187,7 @@ app.post('/login', async (req, res) => {
     }
     //validate email
     const emailRegex = /^[a-zA-Z0-9.-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (emailRegex.test(email)) {
-        console.log("email correct");
-    }
-    else {
+    if (!emailRegex.test(email)) {
         res.status(400).json("Enter a valid email address.");
         return;
     }
