@@ -45,3 +45,31 @@ each person has to:
 1. Sign up in the app as **admin@ucla.edu**, with any password
 2. Run:  `mysql -u root < db/seed_admin.sql`
 3. Log out and back in. Logging in again shows the admin dashboard
+
+## Automated end-to-end tests
+
+Install Node.js and MySQL Server 8.4 or later. On macOS with Homebrew, after
+`brew install mysql@8.4`, run
+`export PATH="$(brew --prefix mysql@8.4)/bin:$PATH"` so the MySQL tools are
+available. You do not need to start your regular MySQL service.
+
+From the repository root, install dependencies and the Chromium browser once:
+
+```bash
+npm ci
+npm --prefix frontend ci
+npx playwright install chromium
+```
+
+Run the tests with:
+
+```bash
+npm run test:e2e
+```
+
+The command initializes a temporary MySQL database from `db/schema.sql`, runs
+the Express API on port 3301 and the Vite frontend on port 4173, and cleans up
+afterward. Keep those two ports free. The tests create their own accounts and
+delivery groups. They cover creating and searching for a group, hiding an
+empty group and rejecting a join from a stale tab, and receiving a live chat
+message in a second browser session.

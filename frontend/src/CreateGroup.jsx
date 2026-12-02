@@ -57,16 +57,16 @@ export default function CreateGroup({ token, onGroupCreated }) {
 
     return (
         <form onSubmit={handleSubmit}>
-            <label>Restaurant</label>
+            <label htmlFor="restaurant">Restaurant</label>
             <input type="text" id="restaurant" name="restaurant"/>
 
-            <label>Pickup Location</label>
+            <label htmlFor="location">Pickup Location</label>
             <input type="text" id="location" name="location"/>
 
-            <label>Order Date</label>
+            <label htmlFor="date">Order Date</label>
             <input type="date" id="date" name="date"/>
 
-            <label>Order Time</label>
+            <label htmlFor="time">Order Time</label>
             <input type="time" id="time" name="time"/>
 
             <button type="submit">Create Group</button>
