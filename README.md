@@ -161,6 +161,7 @@ socket/              Socket.io setup for the live chat
 db/                  schema, migrations, seed files, MySQL connection pool
 frontend/src/        React components
 tests/e2e/           Playwright tests + script that spins up a throwaway MySQL
+docs/                Architecture diagrams used in this README
 ```
 
 ## Architecture
@@ -178,7 +179,14 @@ This shows how our MySQL database (`db/schema.sql`) is structured: rectangles ar
 
 ### Component diagram (run-time view)
 
-TODO: component diagram coming soon
+![Component diagram](docs/component-diagram.png)
+
+This shows the processes that run when the app is running locally and how they talk to each other. Boxes are components, a ball is an interface a component provides, and a socket (half circle) is an interface a component requires. The operations each interface offers are listed under it.
+
+- **Browser Client:** the React app. It gets its HTML, JS and CSS from the Vite dev server.
+- **Vite Dev Server:** serves the frontend on port 5173 and forwards `/api`, `/signup`, `/login` and `/socket.io` requests to the backend on port 3000 (the dashed arrow).
+- **BruinBitez Server:** our Node.js/Express backend. It provides REST APIs for accounts, groups, chat, reports, savings and the admin dashboard, plus a Socket.io connection that pushes new chat messages and account restrictions to the browser in real time.
+- **MySQL Server:** stores everything in the `userDB` database. The server queries the same 5 tables shown in the ER diagram above.
 
 ## Design decisions
 
