@@ -17,12 +17,15 @@ module.exports = function (pool) {
                        DATE_FORMAT(TIMESTAMP(g.delivery_date, g.delivery_time), '%Y-%m-%dT%H:%i:%s') AS delivery_time,
                        u.full_name AS creator_name,
                        u.email     AS creator_email,
-                       COUNT(m.user_id) AS member_count
+                       COUNT(m.user_id) AS member_count,
+                       GROUP_CONCAT(mu.full_name ORDER BY m.joined_at SEPARATOR ', ') AS member_names
                 FROM delivery_groups g
                 JOIN users u ON u.user_id = g.creator_id
                 LEFT JOIN group_members m ON m.delivery_id = g.delivery_id
+                LEFT JOIN users mu ON mu.user_id = m.user_id
                 GROUP BY g.delivery_id, u.user_id
                 ORDER BY g.delivery_date DESC, g.delivery_time DESC
+
             `);
             return res.json(rows);
         } catch (err) {
