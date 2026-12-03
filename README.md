@@ -210,6 +210,6 @@ This shows the processes that run when the app is running locally and how they t
 |---|---|
 | Saloni Parida | saloni-parida |
 | Neha Adapala | neha-adapala |
-| Nico Chalazonitis | nickchal1 |
+| Nikolaos Chalazonitis | nickchal1 |
 | Michelle Jayaraj | michellejayaraj |
 | Duru İbişağaoğlu | Duru12 |
