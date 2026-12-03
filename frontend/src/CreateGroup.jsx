@@ -1,11 +1,6 @@
-import React, { useState } from "react";
-
+import { useState } from "react";
 
 export default function CreateGroup({ token, onGroupCreated }) {
-    const [restaurant, setRestaurant] = useState('');
-    const [location, setLocation] = useState('');
-    const [date, setDate] = useState('');
-    const [time, setTime] = useState('');
     const [message, setMessage] = useState('');
     const [success, setSuccess] = useState(false);
 
@@ -19,8 +14,6 @@ export default function CreateGroup({ token, onGroupCreated }) {
         const location = formData.get("location");
         const date = formData.get("date");
         const time = formData.get("time");
-
-        console.log({ restaurant, location, date, time });
 
         try {
             const response = await fetch("/api/groups", {
@@ -41,7 +34,6 @@ export default function CreateGroup({ token, onGroupCreated }) {
 
             setSuccess(true);
             setMessage("Group created!");
-            // console.log(data.message, data.group);
             form.reset();
             if (onGroupCreated) {
                 onGroupCreated();

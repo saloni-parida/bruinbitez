@@ -74,7 +74,7 @@ function emitMessage(deliveryId, msg) {
 
 function restrictUser(userId, status) {
     if (!io) return;
-    io.to(`user-${userId}`).emit('account_restricted', { status });
+    io.to(`user-${userId}`).emit('account_restricted');
     io.in(`user-${userId}`).disconnectSockets(true);
 }
 

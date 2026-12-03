@@ -45,12 +45,10 @@ module.exports = function (pool) {
         try {
             const [rows] = await pool.execute(`
                 SELECT r.report_id AS id,
-                       r.status,
                        r.notes,
                        DATE_FORMAT(r.created_at, '%Y-%m-%dT%H:%i:%s') AS created_at,
                        g.restaurant,
                        reporter.full_name AS reporter_name,
-                       reported.user_id   AS reported_user_id,
                        reported.full_name AS reported_name,
                        reported.email     AS reported_email,
                        reported.status    AS reported_status,

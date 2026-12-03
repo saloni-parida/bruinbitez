@@ -24,4 +24,4 @@ async function updateStatusFromReports(conn, userId) {
     return newStatus;
 }
 
-module.exports = { updateStatusFromReports, SUSPEND_THRESHOLD };
+module.exports = { updateStatusFromReports };
