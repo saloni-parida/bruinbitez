@@ -1,3 +1,8 @@
+/* [GenAI Use] Prompt: "create a simple, consistent visual style for the login/signup pages
+   and the delivery group pages, based on the attached reference screenshot. Use plain CSS in index.css and Signup.css
+   with no libraries, use a light green and white color scheme with rounded cards, and only add class names to the
+   components without changing any of their logic."
+   [GenAI Use] LLM Response Start */
 :root {
   --green: #7bbf7f;
   --green-light: #cdeccf;
@@ -295,3 +300,7 @@ button:disabled {
   gap: 8px;
   margin-top: 8px;
 }
+/* [GenAI Use] LLM Response End
+   [GenAI Use] Reflection: I reviewed the styling in the browser on login, signup,group pages. I had it try a
+   plainer alternative, compared the two, and kept the original. I confirmed only class names changed in the components
+   and that the frontend still builds. */
