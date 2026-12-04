@@ -181,7 +181,7 @@ This shows how our MySQL database (`db/schema.sql`) is structured: rectangles ar
 
 ![Component diagram](docs/component-diagram.png)
 
-This shows the processes that run when the app is running locally and how they talk to each other. Boxes are components, a ball is an interface a component provides, and a socket (half circle) is an interface a component requires. The operations each interface offers are listed under it.
+This shows the processes that run when the app is running locally and how they talk to each other. Boxes are components, a ball is an interface a component provides, and a socket (half circle) is an interface a component requires. The operations each interface offers are listed under it. The blue label on each line (like «HTTP») is the protocol that connection uses.
 
 - **Browser Client:** the React app. It gets its HTML, JS and CSS from the Vite dev server.
 - **Vite Dev Server:** serves the frontend on port 5173 and forwards `/api`, `/signup`, `/login` and `/socket.io` requests to the backend on port 3000 (the dashed arrow).
