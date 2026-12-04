@@ -188,6 +188,17 @@ This shows the processes that run when the app is running locally and how they t
 - **BruinBitez Server:** our Node.js/Express backend. It provides REST APIs for accounts, groups, chat, reports, savings and the admin dashboard, plus a Socket.io connection that pushes new chat messages and account restrictions to the browser in real time.
 - **MySQL Server:** stores everything in the `userDB` database. The server queries the same 5 tables shown in the ER diagram above.
 
+### Sequence diagram (behaviour view)
+
+![Sequence diagram](docs/sequence-diagram.png)
+
+This shows what happens, in order, when one group member sends a chat message while another member has the chat open. Each box at the top is a running component from the component diagram, and time goes down the page. Solid arrows with a filled head are calls where the sender waits for an answer. Solid arrows with an open head are Socket.io pushes where the sender doesn't wait. Dashed arrows are replies. The tall thin bars show when a component is busy handling a call.
+
+- Both members opening the chat makes their sockets join the group's room, which is how they get new messages later.
+- When Alice sends a message, the server checks she's an active member. Then it locks the group row so the group can't be completed while the message is being saved.
+- The `alt` box shows the two outcomes. If the order was already completed, the chat is closed and she gets a 410. Otherwise the message is saved and committed, pushed to everyone in the room, and returned to Alice with a 201.
+- The Vite dev server isn't shown because it only forwards these requests to the backend during development.
+
 ## Design decisions
 
 **MySQL instead of MongoDB.** Our data is very relational: users belong to groups, groups have members and messages, and reports point at users, groups and messages. Foreign keys and joins are made for this, so things like member counts or a user's savings are one query. We also use transactions with row locks (`SELECT ... FOR UPDATE`) so two people can't grab the last spot in a group at the same time, which is harder to get right in MongoDB.
