@@ -50,7 +50,7 @@ app.use('/api', async (req, res, next) => {
         if (req.path === '/me') 
             return next();  
         if (rows[0].status !== 'active') { //dealing with restricted users
-            return res.status(403).json({ error: 'account_restricted', status: rows[0].status });
+            return res.status(403).json({ error: 'account_restricted', status: req.userStatus });
         }
         next();
     } catch (err) {

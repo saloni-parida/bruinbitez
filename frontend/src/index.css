@@ -102,6 +102,15 @@ button:disabled {
   margin-top: 10px;
 }
 
+.card.admin-group.past {
+  background: #f0f0f0;
+  color: var(--muted);
+}
+
+.card.admin-group.past strong {
+  color: var(--muted);
+}
+
 .joined-card {
   background: var(--green-light);
   color: var(--green-dark);
