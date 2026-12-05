@@ -123,6 +123,18 @@ function App() {
     );
   }
 
+// [GenAI Use] Prompt: "Role: React developer. Task: Show the shortest way to import a component from one .jsx file into another and to import a plain .js helper into a .jsx file. Criteria: Minimal example only."
+
+// [GenAI Use] LLM Response Start
+
+// At the top of the file, add the following line to the imports:
+// import CreateGroup from "./CreateGroup";
+// Near line 6 add this line to display the group feature: 
+// return <CreateGroup/>
+
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: Early on I was unsure how .js and .jsx imports should look. I used the pattern above as a reference, then adapted paths and names to our folder structure. This was very useful since I felt like I had a better grip of the system once I understood how different files were linked to one another
+
   return (
     <div className="page">
       <div className="header">

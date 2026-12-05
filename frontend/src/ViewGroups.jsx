@@ -34,6 +34,15 @@ export default function ViewGroups({ token, completedGroupIds, refreshKey, onMem
         return () => clearTimeout(timer);
     }, [getGroups, refreshKey]);
 
+// [GenAI Use] Prompt: "Role: React beginner. Context: Simple list of groups. Task: Show the most basic function that calls a join endpoint for a group id and then reloads the list. Criteria: Absolute minimum scaffolding, nothing else."
+// [GenAI Use] LLM Response Start
+// async function joinGroup(id) {
+//   await fetch("/api/groups/" + id + "/join", { method: "POST" });
+//   getGroups();
+// }
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: This was only a starting skeleton. I added error handling, cleared and set the error state, checked response.ok, and made sure the list refresh waited for the join to finish before running. It was a very useful starting skeleton, though, since I was confused about how to use await before this. 
+
     async function joinGroup(deliveryId) {
         setJoiningId(deliveryId);
         setError("");

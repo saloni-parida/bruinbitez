@@ -1,5 +1,27 @@
 import { useState } from "react";
 
+// [GenAI Use] Prompt: "Role: React beginner. Task: Show the most basic form component with four fields (restaurant, location, date, time) that just console.logs the values on submit. Criteria: Absolute minimum scaffolding, nothing else."
+// [GenAI Use] LLM Response Start
+
+// export default function CreateGroup() {
+//   const [x, setX] = useState("");
+
+//   function handleSubmit(e) {
+//     e.preventDefault();
+//     console.log(restaurant, location, date, time);
+//   }
+
+//   return (
+//     <form onSubmit={handleSubmit}>
+//       <input value={x} onChange={(e) => setX(e.target.value)} />
+//       <button type="submit">Submit</button>
+//     </form>
+//   );
+// }
+
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: This was only a starting skeleton. This code was used below but it was scattered across several lines so I thought it would be better to just comment out the starting skeleton code. I replaced the controlled inputs with FormData, added the real POST to /api/groups, handled success and error messages, and connected onGroupCreated so the rest of the page could refresh. The skeleton was very useful though because I was very lost as to how to start so this helped me work on the feature. 
+
 export default function CreateGroup({ token, onGroupCreated }) {
     const [message, setMessage] = useState('');
     const [success, setSuccess] = useState(false);
