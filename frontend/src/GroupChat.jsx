@@ -18,11 +18,24 @@ function GroupChat({ groupId, userId, token, onBack, onRestricted, onLoggedOut }
 
     async function fetchMessages() {
     try {
+
+
+      //GenAI use:
+      //Prompt: How can I include a JWT authentication token in an HTTP 
+      //request using fetch in JavaScript?
+
       const response = await fetch(apiUrl, {
         headers: {
           Authorization: `Bearer ${token}`
         }
       });
+      //Reflection:
+      //I learned how the Authorization header and Bearer authentication 
+      //scheme are used to send an authentication token to the backend. 
+      // I integrated this approach using the token passed to my GroupChat 
+      // component as a prop.
+
+
 
       const data = await response.json();
 
@@ -63,6 +76,17 @@ function GroupChat({ groupId, userId, token, onBack, onRestricted, onLoggedOut }
 
     fetchMessages();
 
+
+
+    //GenAI use
+    //I used AI as a learning resource to learn and understand the 
+    // Socket.IO library, including its syntax, built-in methods, 
+    // and event-handling mechanisms. It helped me understand how to 
+    // establish a socket connection, use methods such as socket.on(), 
+    // socket.emit(), and socket.disconnect(), and manage real-time 
+    // communication between the frontend and backend.
+
+
     const socket = io({
       auth: { token }
     });
@@ -91,11 +115,23 @@ function GroupChat({ groupId, userId, token, onBack, onRestricted, onLoggedOut }
   }, [groupId, token]);
 
   //Scroll to the latest message
+
+  //GenAI usage
+  //Prompt: 
+  //How can I automatically scroll to the latest message in a React group 
+  // hat whenever a new message is added? Consider that I am using useRef to access the latest DOM element
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
       behavior: "smooth"
     });
   }, [messages.length, groupId]);
+
+  //Reflection:
+  //I know about using useRef to access the latest DOM element, 
+  // but I was confused about how to use it to scroll down to the latest message. 
+  // This allowed me to figure out how to solve this issue and provide a smoother 
+  // experience for the user.
+
 
   //Send a new message
   async function sendMessage(e) {
