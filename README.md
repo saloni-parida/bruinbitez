@@ -224,3 +224,186 @@ This shows what happens, in order, when one group member sends a chat message wh
 | Nikolaos Chalazonitis | nickchal1 |
 | Michelle Jayaraj | michellejayaraj |
 | Duru İbişağaoğlu | Duru12 |
+
+<!-- // [GenAI Use] Prompt:
+Write the "Running the app locally" and "Automated end-to-end tests" sections of the README for my BruinBitez repo (Express + mysql2 backend, React + Vite frontend).
+- Prerequisites: Node 20.6+, MySQL 8.4+, Git
+- Clone from https://github.com/saloni-parida/bruinbitez
+- Installing and starting MySQL with Homebrew, with a PATH fix if mysql isn't found; one line each for Linux and Windows
+- Backend connects as root with no password (db/db.js); say to edit that file if their root user has a password
+- Create the DB with db/schema.sql; if they have an old DB, either drop it or run the 3 migrate_*.sql files
+- Copy .env.example to .env and set JWT_SECRET
+- Backend: npm ci and npm start, runs on port 3000
+- Frontend: cd frontend, npm ci and npm run dev, runs on 5173; Vite proxies to 3000, so keep both terminals running
+- Optional admin: sign up as admin@ucla.edu, run db/seed_admin.sql, log back in
+- E2E tests: install deps for both, then npx playwright install chromium, then npm run test:e2e; it uses a temporary DB and ports 3301/4173, which need to be free -->
+
+<!-- // [GenAI Use] LLM Response Start -->
+<!-- ## Running the app locally
+
+### Prerequisites
+
+- Node.js 20.6 or newer
+- MySQL 8.4 or newer
+- Git
+
+### 1. Clone the repo
+
+```bash
+git clone https://github.com/saloni-parida/bruinbitez.git
+cd bruinbitez
+```
+
+### 2. Install and start MySQL
+
+On macOS with Homebrew:
+
+```bash
+brew install mysql@8.4
+brew services start mysql@8.4
+```
+
+If `mysql` isn't found after installing, add it to your PATH:
+
+```bash
+export PATH="$(brew --prefix mysql@8.4)/bin:$PATH"
+```
+
+On Linux, install MySQL Server with your package manager (for example `sudo apt install mysql-server`) and start it with `sudo systemctl start mysql`. On Windows, use the MySQL Installer from mysql.com.
+
+The backend connects as `root` with **no password** on `127.0.0.1` (see `db/db.js`). A fresh Homebrew install works like this by default. If your MySQL root user has a password, update `db/db.js` to match.
+
+### 3. Create the database
+
+```bash
+mysql -u root < db/schema.sql
+```
+
+This creates the `userDB` database and all the tables.
+
+**Already have an older copy of the database?** `schema.sql` won't add new columns to existing tables. Either drop the database and run `schema.sql` again, or run the migrations for any columns you're missing:
+
+```bash
+mysql -u root < db/migrate_reports.sql
+mysql -u root < db/migrate_complete_order.sql
+mysql -u root < db/migrate_delivery_fee.sql
+```
+
+### 4. Set up the `.env` file
+
+The backend needs a secret key to sign login tokens:
+
+```bash
+cp .env.example .env
+```
+
+Then open `.env` and set `JWT_SECRET` to any long random string.
+
+### 5. Start the backend
+
+From the repo root:
+
+```bash
+npm ci
+npm start
+```
+
+The API runs at http://localhost:3000.
+
+### 6. Start the frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://localhost:5173 in your browser. Vite forwards API and chat requests to the backend on port 3000, so keep both terminals running.
+
+### 7. (Optional) Admin account
+
+1. Sign up in the app as `admin@ucla.edu` with any password that meets the requirements.
+2. Run:
+
+   ```bash
+   mysql -u root < db/seed_admin.sql
+   ```
+
+3. Log out and back in. You'll see the admin dashboard instead of the normal home page.
+
+## Automated end-to-end tests
+
+Install Node.js and MySQL Server 8.4 or later. On macOS with Homebrew, after
+`brew install mysql@8.4`, run
+`export PATH="$(brew --prefix mysql@8.4)/bin:$PATH"` so the MySQL tools are
+available. You do not need to start your regular MySQL service.
+
+From the repository root, install dependencies and the Chromium browser once:
+
+```bash
+npm ci
+npm --prefix frontend ci
+npx playwright install chromium
+```
+
+Run the tests with:
+
+```bash
+npm run test:e2e
+```
+
+The command initializes a temporary MySQL database from `db/schema.sql`, runs
+the Express API on port 3301 and the Vite frontend on port 4173, and cleans up
+afterward. Keep those two ports free. The tests create their own accounts and
+delivery groups. -->
+<!-- // [GenAI Use] LLM Response End -->
+<!-- // [GenAI Use] Reflection: 
+I checked the generated setup and test sections against our repo (file paths, ports, npm scripts, the .env setup and the migrations) and kept them because they were accurate. The rest of the README I wrote myself: the project motivation, the features, the tech stack, what each Playwright test covers, the project structure, and the architecture section with the ER, component and sequence diagrams, plus our design decisions and the team table. Writing it taught me that a README is the onboarding guide for someone who has never seen the code, so it needs to explain why the project is built this way, not just how to run it. Describing the system as three views (data, run-time and behavior) made me explain how the browser, Vite, Express, Socket.IO and MySQL connect. Explaining each diagram's notation made the diagrams readable without me there. Documenting the design decisions made me state the trade-offs we had only discussed informally, like JWTs needing a status check, or hiding versus deleting groups. -->
+
+<!-- // [GenAI Use] Prompt:
+Convert my attached hand-drawn ER diagram into a draw.io diagram, then export it as a PNG. Stick exactly to what I drew: same entities, attributes, relationships, cardinalities, underlined primary keys, and the same overall layout. Don't add, remove, or rename anything. Just make it clean and neat.
+Input: docs/hand-drawn-diagrams.pdf (page 2)
+// [GenAI Use] LLM Response Start
+Output: docs/er-diagram.png
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection:
+I drew the ER diagram by hand, so the design decisions were ours: the entities, attributes, primary keys, relationships and cardinalities, all based on our schema.sql. I then gave my finished drawing to GenAI as input, asked it to recreate the diagram in draw.io and export it as a PNG, and told it to stick exactly to what I drew. I checked the output against my drawing and the schema to make sure nothing was added, removed or renamed. AI saved time on layout and neatness, but the modeling was our work, and I still had to verify that it didn't change the diagram on its own.
+// [GenAI Use] Prompt:
+Convert my attached hand-drawn UML component diagram into draw.io, then export it as a PNG. Keep my components, interfaces, layout, and ball-and-socket directions exactly as drawn. Only make these changes:
+1. Add protocol stereotypes on the connectors: «HTTP» on Frontend files and on all six APIs, «WebSocket» on Chat Socket (Socket.io), and «SQL» on the MySQL connector.
+2. Under each interface, add these operations in monospace:
+   - Auth API: POST /signup · POST /login · GET /api/me
+   - Groups API: GET /api/groups?q= · GET /api/groups/mine · POST /api/groups · POST /api/groups/:id/join · DELETE /api/groups/:id/membership · POST /api/groups/:id/complete
+   - Chat API: GET /api/groups/:id/messages · POST /api/groups/:id/messages
+   - Reports API: POST /api/groups/:id/reports
+   - Savings API: GET /api/me/summary
+   - Admin API: GET /api/admin/groups · GET /api/admin/reports · POST /api/admin/reports/:id/approve · POST /api/admin/reports/:id/decline
+   - Chat Socket: client -> server: join_group; server ->  client: new_message, account_restricted, join_error
+3. Name the MySQL interface "userDB" and list under it: users, delivery_groups, group_members, messages, reports.
+4. Add a key: component icon = running process; socket = required interface, ball = provided interface; «HTTP» = protocol the connector uses; dashed arrow = dependency (uses); monospace text = operations the interface offers.
+Don't add, remove, or rename anything else.
+Input: docs/hand-drawn-diagrams.pdf (page 3)
+// [GenAI Use] LLM Response Start
+Output: docs/component-diagram.png
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection:
+I drew the component diagram by hand, so we made the architecture decisions. We chose the components (Vite dev server, React browser client, Node/Express + Socket.IO server, MySQL), split the server into seven interfaces, set which side provides and which requires each one, and added the dev-proxy dependency. I then gave my drawing to GenAI with exact instructions: recreate it in draw.io, add the protocol stereotypes, the operations I listed for each interface, the userDB tables and a key, and export it as a PNG. I gave it every label myself instead of letting it guess the routes, so the diagram reflects our actual API. I checked the output against my drawing and our routes to make sure nothing was added, removed or renamed. AI handled the layout and neatness, but I provided the content and structure.
+// [GenAI Use] Prompt:
+Convert my attached hand-drawn UML sequence diagram into draw.io, then export it as a PNG. Stick exactly to what I drew. Use filled arrowheads for synchronous calls (HTTP and SQL), open arrowheads for asynchronous Socket.IO messages, and dashed arrows for replies. Add a key explaining these arrow types, the activation bar and the alt fragment. Don't add, remove, or rename anything else.
+Input: docs/hand-drawn-diagrams.pdf (page 4)
+// [GenAI Use] LLM Response Start
+Output: docs/sequence-diagram.png
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection:
+I drew the sequence diagram by hand, so the design decisions were ours: the lifelines, the order of messages, the SQL calls, the transaction with its alt/else branches, and the Socket.IO broadcast, all based on our actual chat code. I then gave my finished drawing to GenAI as input, asked it to recreate the diagram in draw.io with a key, export it as a PNG, and stick exactly to what I drew. I checked the output against my drawing and our code to make sure it didn't add, remove, rename, or reorder anything. AI saved time on layout and neatness, but the modeling was our work, and I still had to verify that it didn't change the diagram on its own.
+
+Note: All the input and output images are in docs.  -->
+<!-- // [GenAI Use] Prompt: "Change Nico's name to Nikolaos in the README team table, then commit and push it." -->
+<!-- // [GenAI Use] LLM Response Start
+- | Nico Chalazonitis | nickchal1 |
++ | Nikolaos Chalazonitis | nickchal1 |
+Committed as 290d54a "Fix teammate name in README" and pushed to main.
+// [GenAI Use] LLM Response End
+// [GenAI Use] Reflection: I asked Claude to correct my teammate's name in the README team table from "Nico" to his full name "Nikolaos", then commit and push it. I checked the change to confirm that only that one name changed and the GitHub username stayed the same, and confirmed the commit was on main. -->

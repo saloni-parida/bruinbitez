@@ -79,3 +79,54 @@ function restrictUser(userId, status) {
 }
 
 module.exports = { initChatSocket, emitMessage, restrictUser };
+
+// // [GenAI Use] Prompt: "Role: backend developer proficient in Node.js, Socket.IO and mysql2. Context: My Express app (CommonJS, mysql2/promise pool) has a group chat where users belong to delivery groups (table group_members with delivery_id and user_id); the React app runs on localhost:5173. Task: Write an initChatSocket(server, pool) function that attaches Socket.IO to my existing http server, reads the userId from the handshake as a number and disconnects if it isn't a positive integer (temporary, mark with a TODO), and handles a 'join_group' event that converts deliveryId to a number, emits 'join_error' 'Invalid group' if it isn't a positive integer, and checks group_members before joining the group's room. Criteria: CORS for the React app, 1000-byte message limit, on DB failure log the error and emit 'join_error' 'server error', keep it minimal."
+
+// // [GenAI Use] LLM Response Start
+// const { Server } = require('socket.io');
+
+// function initChatSocket(server, pool) {
+//   const io = new Server(server, {
+//     cors: { origin: 'http://localhost:5173' },
+//     maxHttpBufferSize: 1000,
+//   });
+
+//   io.on('connection', (socket) => {
+//     // TODO: temporary — replace with the session user once login sessions are merged
+//     const userId = Number(socket.handshake.auth.userId);
+//     if (!Number.isInteger(userId) || userId <= 0) {
+//       socket.disconnect();
+//       return;
+//     }
+
+//     socket.on('join_group', async (deliveryId) => {
+//       deliveryId = Number(deliveryId);
+//       if (!Number.isInteger(deliveryId) || deliveryId <= 0) {
+//         socket.emit('join_error', 'Invalid group');
+//         return;
+//       }
+
+//       try {
+//         const [rows] = await pool.query(
+//           'SELECT 1 FROM group_members WHERE delivery_id = ? AND user_id = ? LIMIT 1',
+//           [deliveryId, userId]
+//         );
+//         if (rows.length === 0) {
+//           socket.emit('join_error', 'Not a member');
+//           return;
+//         }
+//         socket.join(`delivery:${deliveryId}`);
+//       } catch (err) {
+//         console.error(err);
+//         socket.emit('join_error', 'server error');
+//       }
+//     });
+//   });
+
+//   return io;
+// }
+
+// module.exports = { initChatSocket };
+// // [GenAI Use] LLM Response End
+
+// // [GenAI Use] Reflection: I read through the generated code and understood how it works: Socket.IO attaches to the http server with CORS and a 1000-byte limit, userId and deliveryId are validated as positive integers, and the database membership check runs before the socket joins the room, with DB errors logged and reported as 'server error'. I made several changes to fit our project. I moved io to module level and added an emitMessage() export so our REST routes can broadcast new messages to a group room. I switched pool.query to pool.execute for prepared statements and renamed rooms to group-<id> to match our convention. I also made the not-a-member error message clearer. 
